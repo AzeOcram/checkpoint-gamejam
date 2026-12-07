@@ -43,7 +43,14 @@
 [ext_resource type="Resource" uid="uid://jqnq3kc6a32y" path="res://resources/friends/mika.tres" id="33_8loa4"]
 [ext_resource type="Resource" uid="uid://b6ai04gikyj4b" path="res://resources/friends/seb.tres" id="39_a27i8"]
 
+[ext_resource type="Script" path="res://resources/friends/friend_group_data.gd" id="3_group_data"]
+[ext_resource type="Resource" path="res://resources/friends/groups/boys_at_the_back.tres" id="40_boys"]
+[ext_resource type="Resource" path="res://resources/friends/groups/officers.tres" id="41_officers"]
+[ext_resource type="Resource" path="res://resources/friends/groups/nerds.tres" id="42_nerds"]
+[ext_resource type="Resource" path="res://resources/friends/groups/popular_kids.tres" id="43_popular_kids"]
+
 [resource]
 script = ExtResource("2_ln1bv")
 friends = Array[ExtResource("1_qedly")]([ExtResource("2_uh4id"), ExtResource("3_l6hk7"), ExtResource("2_t8jul"), ExtResource("3_8l27y"), ExtResource("6_wj30r"), ExtResource("4_c2tdr"), ExtResource("8_ci84c"), ExtResource("9_rwekl"), ExtResource("10_oxhvj"), ExtResource("5_0fson"), ExtResource("6_7nmrr"), ExtResource("13_o2c4u"), ExtResource("14_0t4wo"), ExtResource("15_f0dww"), ExtResource("7_qyijs"), ExtResource("17_6ystp"), ExtResource("18_f5suu"), ExtResource("19_rcp87"), ExtResource("8_bbs85"), ExtResource("9_dbts8"), ExtResource("22_qypn4"), ExtResource("23_6wc3y"), ExtResource("10_tgigm"), ExtResource("11_fnywu"), ExtResource("12_urnde"), ExtResource("27_lkyi0"), ExtResource("13_c1vfh"), ExtResource("29_0n37r"), ExtResource("30_jf1hu"), ExtResource("31_77ad2"), ExtResource("14_xb5cd"), ExtResource("33_8loa4"), ExtResource("15_v60ib"), ExtResource("16_2js1o"), ExtResource("17_46qqy"), ExtResource("18_wvpw0"), ExtResource("19_xtsb6"), ExtResource("39_a27i8"), ExtResource("20_rjg0m"), ExtResource("21_x45c5")])
 metadata/_custom_type_script = "uid://hve8a12dl36i"
+groups = Array[ExtResource("3_group_data")]([ExtResource("40_boys"), ExtResource("41_officers"), ExtResource("42_nerds"), ExtResource("43_popular_kids")])
