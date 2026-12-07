@@ -12,7 +12,7 @@
 script = ExtResource("1_nh5ws")
 friend_name = "Kenneth Salvacion"
 desc = "The Class PIO"
-recruitment_cost = 1000
+recruitment_cost = 0
 social_battery_generation = 8
 luck = 0.05
 mood = 95
