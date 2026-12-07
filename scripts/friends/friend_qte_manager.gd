@@ -152,7 +152,7 @@ func _on_qte_finished(
 
 	if result == QTEData.Result.SUCCESS:
 		friend_node.data.mood = min(
-			friend_node.data.mood + friend_node.data.mood_decrease_rate,
+			friend_node.data.mood + friend_node.data.mood_gain,
 			100
 		)
 
@@ -171,12 +171,12 @@ func _on_qte_finished(
 		var previous_mood: int = friend_node.data.mood
 
 		friend_node.data.mood = max(
-			friend_node.data.mood - friend_node.data.mood_decrease_rate,
+			friend_node.data.mood - friend_node.data.mood_loss,
 			0
 		)
 
 		friend_node.data.connection = max(
-			friend_node.data.connection - friend_node.data.connection_gain,
+			friend_node.data.connection - friend_node.data.connection_loss,
 			0
 		)
 

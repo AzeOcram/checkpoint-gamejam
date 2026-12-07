@@ -37,7 +37,7 @@ func start_mood_timer() -> void:
 		" mood timer started: ",
 		check_timer.wait_time,
 		" sec | mood decrease: ",
-		data.mood_decrease_rate
+		data.mood_loss
 	)
 
 	check_timer.start()
