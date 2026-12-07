@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="FriendGroupData" format=3]
 
-[ext_resource type="Script" path="res://resources/friends/friend_group_data.gd" id="1_script"]
-[ext_resource type="Resource" uid="uid://d7necm2f1kyo" path="res://resources/friends/ronell.tres" id="2_friend"]
-[ext_resource type="Resource" uid="uid://bgum3c124mi30" path="res://resources/friends/deziree.tres" id="3_friend"]
-[ext_resource type="Resource" uid="uid://cs1qvpxb6p41m" path="res://resources/friends/kenneth.tres" id="4_friend"]
+[ext_resource type="Script" uid="uid://chluj6iek0are" path="res://resources/friends/friend_data.gd" id="1_friend_data"]
+[ext_resource type="Script" path="res://resources/friends/friend_group_data.gd" id="2_group_data"]
+[ext_resource type="Resource" uid="uid://d7necm2f1kyo" path="res://resources/friends/ronell.tres" id="3_friend"]
+[ext_resource type="Resource" uid="uid://bgum3c124mi30" path="res://resources/friends/deziree.tres" id="4_friend"]
+[ext_resource type="Resource" uid="uid://cs1qvpxb6p41m" path="res://resources/friends/kenneth.tres" id="5_friend"]
 
 [resource]
-script = ExtResource("1_script")
+script = ExtResource("2_group_data")
 group_name = "Officers"
-members = Array[Resource]([ExtResource("2_friend"), ExtResource("3_friend"), ExtResource("4_friend")])
+members = Array[ExtResource("1_friend_data")]([ExtResource("3_friend"), ExtResource("4_friend"), ExtResource("5_friend")])
 group_recruitment_cost = 4000
