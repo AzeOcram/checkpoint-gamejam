@@ -59,7 +59,10 @@ func setup(friend_data: FriendData, system: Node) -> void:
 	generation_label.text = "Generation: +" + str(data.social_battery_generation) + " SB/sec"
 	luck_label.text = "Luck: " + str(data.luck * 100) + "%"
 
-	cost_label.text = NumberFormatter.format_number(data.recruitment_cost) + " SB"
+	var recruitment_cost: int = data.recruitment_cost
+	if recruitment_system != null:
+		recruitment_cost = recruitment_system.get_recruitment_cost(data)
+	cost_label.text = NumberFormatter.format_number(recruitment_cost) + " SB"
 
 	update_recruitment_info()
 
@@ -73,7 +76,7 @@ func update_recruitment_info() -> void:
 	group_label.hide()
 	prerequisite_label.hide()
 
-	if data == null or recruitment_system == null:
+	if data == null or recruitment_system == null or data.unlocked:
 		return
 
 	var group_data: FriendGroupData = recruitment_system.get_friend_group(data)
