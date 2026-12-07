@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://dymkc0ybu1w5q"]
+
+[ext_resource type="Script" uid="uid://da7ogb4ardoj2" path="res://scripts/friends/friend_group_card.gd" id="1_bmv3f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmv3f"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.54901963, 0.34901962, 0.14901961, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="FriendGroupCard" type="PanelContainer" unique_id=280251506]
+theme_override_styles/panel = SubResource("StyleBoxFlat_bmv3f")
+script = ExtResource("1_bmv3f")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=474337049]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer" unique_id=1457066981]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+
+[node name="GroupNameLabel" type="Label" parent="VBoxContainer/MarginContainer" unique_id=639903626]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 8
+text = "Boys at the Back"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=173364216]
+layout_mode = 2
+
+[node name="MembersContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=712233992]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Member1" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/MembersContainer" unique_id=47829436]
+layout_mode = 2
+
+[node name="MemberIcon" type="TextureRect" parent="VBoxContainer/HBoxContainer/MembersContainer/Member1" unique_id=1577841393]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="MemberName" type="Label" parent="VBoxContainer/HBoxContainer/MembersContainer/Member1" unique_id=96593342]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
+
+[node name="Member2" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/MembersContainer" unique_id=211128620]
+layout_mode = 2
+
+[node name="MemberIcon" type="TextureRect" parent="VBoxContainer/HBoxContainer/MembersContainer/Member2" unique_id=1899989304]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="MemberName" type="Label" parent="VBoxContainer/HBoxContainer/MembersContainer/Member2" unique_id=1820821551]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
+
+[node name="Member3" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/MembersContainer" unique_id=576904753]
+layout_mode = 2
+
+[node name="MemberIcon" type="TextureRect" parent="VBoxContainer/HBoxContainer/MembersContainer/Member3" unique_id=1917163171]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="MemberName" type="Label" parent="VBoxContainer/HBoxContainer/MembersContainer/Member3" unique_id=1246433740]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
+
+[node name="Member4" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/MembersContainer" unique_id=506693142]
+layout_mode = 2
+
+[node name="MemberIcon" type="TextureRect" parent="VBoxContainer/HBoxContainer/MembersContainer/Member4" unique_id=958620065]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="MemberName" type="Label" parent="VBoxContainer/HBoxContainer/MembersContainer/Member4" unique_id=206995552]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
+
+[node name="BefriendContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=1396879682]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="BefriendButton" type="Button" parent="VBoxContainer/HBoxContainer/BefriendContainer" unique_id=1595760597]
+custom_minimum_size = Vector2(48, 14)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3019608, 0.18039216, 0.078431375, 1)
+theme_override_colors/font_disabled_color = Color(0.4509804, 0.4, 0.33333334, 1)
+theme_override_font_sizes/font_size = 7
+text = "BEFRIEND"
+
+[node name="PriceLabel" type="Label" parent="VBoxContainer/HBoxContainer/BefriendContainer" unique_id=1861807788]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 7
+text = "4560 SB"
+horizontal_alignment = 1

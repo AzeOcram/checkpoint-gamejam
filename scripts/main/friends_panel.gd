@@ -3,11 +3,14 @@ extends PanelContainer
 
 # Nodes
 const FRIEND_CARD_SCENE := preload("res://scenes/main/friend_card.tscn")
+const FRIEND_GROUP_CARD_SCENE := preload("res://scenes/friends/friend_group_card.tscn")
 
 @onready var friend_list: GridContainer = $Pad/VBoxContainer/ScrollContainer/FriendList
 @onready var friend_count_label: Label = $Pad/VBoxContainer/Header/HBoxContainer/FriendCountLabel
 @onready var close_button: TextureButton = $Pad/VBoxContainer/Header/HBoxContainer/CloseButton
-
+@onready var my_friends_tab: Button = $Pad/VBoxContainer/Header/HBoxContainer/MyFriendsTab
+@onready var friend_group_tab: Button = $Pad/VBoxContainer/Header/HBoxContainer/FriendGroupTab
+@onready var group_list: VBoxContainer = $Pad/VBoxContainer/GroupScrollContainer/GroupList
 
 const CLOSE_NORMAL_SCALE := Vector2.ONE
 const CLOSE_HOVER_SCALE := Vector2(1.3, 1.3)
@@ -30,11 +33,15 @@ func _ready() -> void:
 	recruitment_system.friend_recruited.connect(_on_friend_recruited)
 
 	call_deferred("update_ui")
+	my_friends_tab.pressed.connect(_on_my_friends_tab_pressed)
+	friend_group_tab.pressed.connect(_on_friend_group_tab_pressed)
 
 
 func update_ui() -> void:
 	update_friend_count()
 	update_friend_list()
+	update_group_list()
+	update_group_buyability()
 
 
 func update_friend_count() -> void:
@@ -79,6 +86,8 @@ func _process(_delta: float) -> void:
 			card.set_buyable(recruitment_system.can_recruit(card.data))
 		else:
 			card.refresh(progress)
+	
+	update_group_buyability()
 
 
 func _on_friend_recruited(friend: FriendNode) -> void:
@@ -110,3 +119,30 @@ func _scale_close_button(target: Vector2) -> void:
 
 	close_tween = create_tween()
 	close_tween.tween_property(close_button, "scale", target, 0.08)
+
+func _on_my_friends_tab_pressed() -> void:
+	$Pad/VBoxContainer/ScrollContainer.show()
+	$Pad/VBoxContainer/GroupScrollContainer.hide()
+
+
+func _on_friend_group_tab_pressed() -> void:
+	$Pad/VBoxContainer/ScrollContainer.hide()
+	$Pad/VBoxContainer/GroupScrollContainer.show()
+
+func update_group_list() -> void:
+	for child in group_list.get_children():
+		child.queue_free()
+
+	for group_data: FriendGroupData in recruitment_system.available_groups:
+		var card = FRIEND_GROUP_CARD_SCENE.instantiate()
+
+		group_list.add_child(card)
+		card.setup(group_data)
+		card.buy_requested.connect(_on_buy_requested)
+
+
+func update_group_buyability() -> void:
+	for card in group_list.get_children():
+		if card.group_data != null and not card.group_data.members.is_empty():
+			var first_member: FriendData = card.group_data.members[0]
+			card.set_buyable(recruitment_system.can_recruit(first_member))
