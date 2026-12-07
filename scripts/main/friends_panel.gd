@@ -66,8 +66,11 @@ func update_friend_list() -> void:
 
 
 func _price_ascending(a: FriendData, b: FriendData) -> bool:
-	if a.recruitment_cost != b.recruitment_cost:
-		return a.recruitment_cost < b.recruitment_cost
+	var a_cost: int = recruitment_system.get_recruitment_cost(a)
+	var b_cost: int = recruitment_system.get_recruitment_cost(b)
+
+	if a_cost != b_cost:
+		return a_cost < b_cost
 
 	if a.social_battery_generation != b.social_battery_generation:
 		return a.social_battery_generation < b.social_battery_generation
