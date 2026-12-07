@@ -55,7 +55,7 @@ func _on_friend_recruited(friend_node: FriendNode) -> void:
 
 	# Refresh the panel if this friend is currently selected.
 	if selected_friend != null and selected_friend.data == friend_data:
-		friend_info_panel.setup(friend_data)
+		friend_info_panel.setup(friend_data, recruitment_system)
 		friend_info_panel.set_buyable(false)
 
 func spawn_friends() -> void:
@@ -130,7 +130,7 @@ func _on_friend_clicked(friend_node: FriendMapNode) -> void:
 
 	selected_friend = friend_node
 
-	friend_info_panel.setup(friend_node.data)
+	friend_info_panel.setup(friend_node.data, recruitment_system)
 
 	update_buy_button()
 
