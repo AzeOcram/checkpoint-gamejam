@@ -11,6 +11,8 @@ var default_disabled_texture: Texture2D
 @onready var description_label: Label = $InfoContainer/DescriptionLabel
 @onready var generation_label: Label = $InfoContainer/GenerationLabel
 @onready var luck_label: Label = $InfoContainer/LuckLabel
+@onready var group_label: Label = $InfoContainer/GroupLabel
+@onready var prerequisite_label: Label = $InfoContainer/PrerequisiteLabel
 
 @onready var buy_button: TextureButton = $BuyButton
 @onready var cost_label: Label = $CostLabel
@@ -18,6 +20,7 @@ var default_disabled_texture: Texture2D
 
 
 var data: FriendData
+var recruitment_system: Node
 
 
 func _ready() -> void:
@@ -41,8 +44,9 @@ func _ready() -> void:
 	buy_button.pressed.connect(_on_buy_pressed)
 	close_button.pressed.connect(_on_close_pressed)
 
-func setup(friend_data: FriendData) -> void:
+func setup(friend_data: FriendData, system: Node) -> void:
 	data = friend_data
+	recruitment_system = system
 
 	if data == null:
 		return
@@ -55,12 +59,45 @@ func setup(friend_data: FriendData) -> void:
 	generation_label.text = "Generation: +" + str(data.social_battery_generation) + " SB/sec"
 	luck_label.text = "Luck: " + str(data.luck * 100) + "%"
 
-	cost_label.text = NumberFormatter.format_number(data.recruitment_cost) + " SB"
+	var recruitment_cost: int = data.recruitment_cost
+	if recruitment_system != null:
+		recruitment_cost = recruitment_system.get_recruitment_cost(data)
+	cost_label.text = NumberFormatter.format_number(recruitment_cost) + " SB"
+
+	update_recruitment_info()
 
 	if data.unlocked:
 		buy_button.button_pressed = true
 	else:
 		buy_button.button_pressed = false
+
+
+func update_recruitment_info() -> void:
+	group_label.hide()
+	prerequisite_label.hide()
+
+	if data == null or recruitment_system == null or data.unlocked:
+		return
+
+	var group_data: FriendGroupData = recruitment_system.get_friend_group(data)
+	if group_data != null:
+		group_label.text = "Group: " + group_data.group_name + " (Recruit through Friend Group)"
+		group_label.show()
+		return
+
+	var unmet_prerequisites: Array[FriendData] = recruitment_system.get_unmet_prerequisites(data)
+	if unmet_prerequisites.is_empty():
+		return
+
+	var prerequisite_names: PackedStringArray = []
+	for prerequisite in unmet_prerequisites:
+		if prerequisite == null:
+			prerequisite_names.append("Unknown friend")
+		else:
+			prerequisite_names.append(prerequisite.friend_name)
+
+	prerequisite_label.text = "Requires: " + ", ".join(prerequisite_names)
+	prerequisite_label.show()
 
 
 func set_buyable(can_buy: bool) -> void:
