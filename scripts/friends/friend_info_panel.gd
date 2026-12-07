@@ -57,7 +57,7 @@ func setup(friend_data: FriendData, system: Node) -> void:
 	description_label.text = data.desc
 
 	generation_label.text = "Generation: +" + str(data.social_battery_generation) + " SB/sec"
-	luck_label.text = "Luck: " + str(data.luck * 100) + "%"
+	luck_label.text = "Luck: +" + str(data.luck * 100) + "%"
 
 	var recruitment_cost: int = data.recruitment_cost
 	if recruitment_system != null:
