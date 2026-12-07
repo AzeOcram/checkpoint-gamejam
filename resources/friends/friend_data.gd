@@ -19,8 +19,10 @@ class_name FriendData
 var luck_bonus_claimed: bool = false
 
 # Friend interaction
-@export var mood_decrease_rate: float = 1.0
+@export var mood_gain: int = 1
+@export var mood_loss: int = 1
 @export var connection_gain: int = 1
+@export var connection_loss: int = 1
 @export var friend_qte_timer_min: float = 5.0
 @export var friend_qte_timer_max: float = 10.0
 
