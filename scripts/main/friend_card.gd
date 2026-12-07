@@ -33,10 +33,23 @@ const PRESS_SCALE := Vector2(0.96, 0.96)
 
 
 var data: FriendData
+var recruitment_system: Node
+var recruitment_info_label: Label
 
 
-func setup(friend_data: FriendData) -> void:
+func _ready() -> void:
+	recruitment_info_label = Label.new()
+	recruitment_info_label.name = "RecruitmentInfoLabel"
+	recruitment_info_label.add_theme_font_size_override(&"font_size", 6)
+	recruitment_info_label.add_theme_color_override(&"font_color", Color("#A34A3A"))
+	recruitment_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	recruitment_info_label.visible = false
+	stats.add_child(recruitment_info_label)
+
+
+func setup(friend_data: FriendData, system: Node) -> void:
 	data = friend_data
+	recruitment_system = system
 	portrait.texture = data.sprite
 	name_label.text = data.friend_name.get_slice(" ", 0)
 	fit_name_font()
@@ -56,7 +69,8 @@ func setup(friend_data: FriendData) -> void:
 		node.visible = not locked
 
 	if locked:
-		buy_button.text = "Befriend\n" + NumberFormatter.format_number(data.recruitment_cost) + " SB"
+		var recruitment_cost: int = recruitment_system.get_recruitment_cost(data)
+		buy_button.text = "Befriend\n" + NumberFormatter.format_number(recruitment_cost) + " SB"
 		buy_button.set_meta(&"sfx_press", &"")
 		buy_button.set_meta(&"sfx_blocked", &"cant_afford")
 		if not buy_button.pressed.is_connected(_on_buy_pressed):
@@ -64,7 +78,32 @@ func setup(friend_data: FriendData) -> void:
 			buy_button.button_down.connect(_scale_button.bind(PRESS_SCALE))
 			buy_button.button_up.connect(_scale_button.bind(Vector2.ONE))
 
+	update_recruitment_info()
 	refresh()
+
+
+func update_recruitment_info() -> void:
+	recruitment_info_label.visible = false
+
+	if not is_locked():
+		return
+
+	var group_data: FriendGroupData = recruitment_system.get_friend_group(data)
+	if group_data != null:
+		recruitment_info_label.text = "Group: " + group_data.group_name
+		recruitment_info_label.visible = true
+		return
+
+	var unmet_prerequisites: Array[FriendData] = recruitment_system.get_unmet_prerequisites(data)
+	var prerequisite_names: Array[String] = []
+
+	for prerequisite in unmet_prerequisites:
+		if prerequisite != null:
+			prerequisite_names.append(prerequisite.friend_name.get_slice(" ", 0))
+
+	if not prerequisite_names.is_empty():
+		recruitment_info_label.text = "Requires: " + ", ".join(prerequisite_names)
+		recruitment_info_label.visible = true
 
 
 func is_locked() -> bool:
