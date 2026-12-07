@@ -1,3 +1,4 @@
+
 extends Node
 
 signal friend_recruited(friend_node: FriendNode)
