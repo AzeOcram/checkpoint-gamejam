@@ -61,13 +61,16 @@ func update_friend_list() -> void:
 		var card: FriendCard = FRIEND_CARD_SCENE.instantiate()
 
 		friend_list.add_child(card)
-		card.setup(friend_data)
+		card.setup(friend_data, recruitment_system)
 		card.buy_requested.connect(_on_buy_requested)
 
 
 func _price_ascending(a: FriendData, b: FriendData) -> bool:
-	if a.recruitment_cost != b.recruitment_cost:
-		return a.recruitment_cost < b.recruitment_cost
+	var a_cost: int = recruitment_system.get_recruitment_cost(a)
+	var b_cost: int = recruitment_system.get_recruitment_cost(b)
+
+	if a_cost != b_cost:
+		return a_cost < b_cost
 
 	if a.social_battery_generation != b.social_battery_generation:
 		return a.social_battery_generation < b.social_battery_generation
@@ -95,7 +98,7 @@ func _on_friend_recruited(friend: FriendNode) -> void:
 
 	for card: FriendCard in friend_list.get_children():
 		if card.data == friend.data:
-			card.setup(friend.data)
+			card.setup(friend.data, recruitment_system)
 
 
 func _on_buy_requested(friend_data: FriendData) -> void:
