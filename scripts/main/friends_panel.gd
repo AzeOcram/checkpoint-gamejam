@@ -61,7 +61,7 @@ func update_friend_list() -> void:
 		var card: FriendCard = FRIEND_CARD_SCENE.instantiate()
 
 		friend_list.add_child(card)
-		card.setup(friend_data)
+		card.setup(friend_data, recruitment_system)
 		card.buy_requested.connect(_on_buy_requested)
 
 
@@ -95,7 +95,7 @@ func _on_friend_recruited(friend: FriendNode) -> void:
 
 	for card: FriendCard in friend_list.get_children():
 		if card.data == friend.data:
-			card.setup(friend.data)
+			card.setup(friend.data, recruitment_system)
 
 
 func _on_buy_requested(friend_data: FriendData) -> void:
