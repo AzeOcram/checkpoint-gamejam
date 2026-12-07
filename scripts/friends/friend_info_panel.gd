@@ -87,7 +87,7 @@ func update_recruitment_info() -> void:
 
 	var group_data: FriendGroupData = recruitment_system.get_friend_group(data)
 	if group_data != null:
-		group_label.text = "Group: " + group_data.group_name + " (Recruit through Friend Group)"
+		group_label.text = "Group: " + group_data.group_name
 		group_label.show()
 		return
 
