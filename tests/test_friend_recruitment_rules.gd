@@ -85,7 +85,7 @@ func _initialize() -> void:
 		check(member.recruitment_cost == 0, member.friend_name + " has no individual recruitment cost")
 		check(recruitment.can_recruit(member), member.friend_name + " can initiate group recruitment")
 
-	selected_member.prerequisites.append(find_friend(recruitment, "Robin Tolentino"))
+	selected_member.prerequisite_paths.append(find_friend(recruitment, "Robin Tolentino").resource_path)
 	check(recruitment.can_recruit(selected_member), "group recruitment bypasses the selected member's individual prerequisites")
 
 	recruitment._on_recruitment_qte_finished(QTEData.Result.SUCCESS, selected_member)

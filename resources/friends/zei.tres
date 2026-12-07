@@ -8,14 +8,13 @@
 [ext_resource type="Resource" uid="uid://clej7k1cjuvb5" path="res://resources/friend_qna/down.tres" id="3_q77r7"]
 [ext_resource type="Resource" uid="uid://b4jgjjf7e6ssj" path="res://resources/friend_qna/notes.tres" id="4_auf1r"]
 
-[ext_resource type="Resource" uid="uid://dykq2rxtc0v11" path="res://resources/friends/ray.tres" id="4_prerequisite"]
 
 [resource]
 script = ExtResource("1_li6tl")
 friend_name = "Zei Pascual"
 desc = "Lover"
 recruitment_cost = 4000
-prerequisites = Array[ExtResource("1_li6tl")]([ExtResource("4_prerequisite")])
+prerequisite_paths = Array[String](["res://resources/friends/ray.tres"])
 prerequisite_gender = 1
 social_battery_generation = 20
 luck = 0.1

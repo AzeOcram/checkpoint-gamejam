@@ -80,7 +80,14 @@ func get_unmet_prerequisites(friend_data: FriendData) -> Array[FriendData]:
 	if friend_data.prerequisite_gender == FriendData.PrerequisiteGender.FEMALE and Player.gender != Player.Gender.FEMALE:
 		return unmet_prerequisites
 
-	for prerequisite in friend_data.prerequisites:
+	for prerequisite_path in friend_data.prerequisite_paths:
+		var prerequisite: FriendData
+
+		for available_friend in available_friends:
+			if available_friend.resource_path == prerequisite_path:
+				prerequisite = available_friend
+				break
+
 		if prerequisite == null or not prerequisite.unlocked:
 			unmet_prerequisites.append(prerequisite)
 

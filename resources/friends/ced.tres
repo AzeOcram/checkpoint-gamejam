@@ -10,14 +10,13 @@
 [ext_resource type="Resource" uid="uid://ceomor2vadh1g" path="res://resources/friend_qna/varsity.tres" id="5_fkx2j"]
 [ext_resource type="Resource" uid="uid://bd3kh6o8rsrrs" path="res://resources/friend_qna/ditch.tres" id="6_rmck4"]
 
-[ext_resource type="Resource" uid="uid://lgc34eonercr" path="res://resources/friends/ezekiel.tres" id="4_prerequisite"]
 
 [resource]
 script = ExtResource("1_jb02x")
 friend_name = "Cedric Torres"
 desc = "Basketball Varsity"
 recruitment_cost = 3000
-prerequisites = Array[ExtResource("1_jb02x")]([ExtResource("4_prerequisite")])
+prerequisite_paths = Array[String](["res://resources/friends/ezekiel.tres"])
 social_battery_generation = 14
 luck = 0.15
 mood = 95
