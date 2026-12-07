@@ -25,6 +25,12 @@ func _initialize() -> void:
 	var recruitment = main.get_node("Systems/RecruitmentSystem")
 	var robin := find_friend(recruitment, "Robin Tolentino")
 	var dayana := find_friend(recruitment, "Dayana Florez")
+	var mika := find_friend(recruitment, "Mikaela May Lopez")
+	var thea := find_friend(recruitment, "Princess Thea Angeles")
+	var ced := find_friend(recruitment, "Cedric Torres")
+	var ezekiel := find_friend(recruitment, "Ezekiel Padilla")
+	var jonathan := find_friend(recruitment, "Jonathan Batumbakal")
+	var elisha := find_friend(recruitment, "Elisha Janelle Opulencia")
 	var zei := find_friend(recruitment, "Zei Pascual")
 	var ray := find_friend(recruitment, "Ray Marquez Jr.")
 
@@ -33,6 +39,21 @@ func _initialize() -> void:
 	dayana.unlocked = true
 	check(recruitment.has_met_prerequisites(robin), "Robin unlocks after Dayana is recruited")
 	dayana.unlocked = false
+
+	check(recruitment.get_unmet_prerequisites(mika).size() == 1, "Mika starts locked without Princess Thea")
+	thea.unlocked = true
+	check(recruitment.has_met_prerequisites(mika), "Mika unlocks after Princess Thea is recruited")
+	thea.unlocked = false
+
+	check(recruitment.get_unmet_prerequisites(ced).size() == 1, "Ced starts locked without Ezekiel")
+	ezekiel.unlocked = true
+	check(recruitment.has_met_prerequisites(ced), "Ced unlocks after Ezekiel is recruited")
+	ezekiel.unlocked = false
+
+	check(recruitment.get_unmet_prerequisites(jonathan).size() == 1, "Jonathan starts locked without Elisha")
+	elisha.unlocked = true
+	check(recruitment.has_met_prerequisites(jonathan), "Jonathan unlocks after Elisha is recruited")
+	elisha.unlocked = false
 
 	Player.gender = Player.Gender.MALE
 	zei.unlocked = false
@@ -60,7 +81,12 @@ func _initialize() -> void:
 	check(group.members.size() == 4, "Boys at the Back contains four members")
 	check(selected_member.recruitment_cost == 0, "group members have no individual recruitment cost")
 	check(recruitment.get_recruitment_cost(selected_member) == group.group_recruitment_cost, "group member uses the group recruitment price")
-	check(recruitment.can_recruit(selected_member), "group can be recruited when its full price is affordable")
+	for member in group.members:
+		check(member.recruitment_cost == 0, member.friend_name + " has no individual recruitment cost")
+		check(recruitment.can_recruit(member), member.friend_name + " can initiate group recruitment")
+
+	selected_member.prerequisites.append(find_friend(recruitment, "Robin Tolentino"))
+	check(recruitment.can_recruit(selected_member), "group recruitment bypasses the selected member's individual prerequisites")
 
 	recruitment._on_recruitment_qte_finished(QTEData.Result.SUCCESS, selected_member)
 
