@@ -13,7 +13,7 @@ class_name FriendData
 
 # Recruitment Prerequisites
 enum PrerequisiteGender { ANY, MALE, FEMALE }
-@export var prerequisites: Array[FriendData] = []
+@export var prerequisite_paths: Array[String] = []
 @export var prerequisite_gender: PrerequisiteGender = PrerequisiteGender.ANY
 
 # Friend stats
