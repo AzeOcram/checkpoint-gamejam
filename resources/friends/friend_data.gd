@@ -1,4 +1,3 @@
-
 @tool
 extends Resource
 class_name FriendData
@@ -10,6 +9,11 @@ class_name FriendData
 # Recruitment
 @export var recruitment_cost: int = 25
 @export var unlocked: bool = false
+
+# Recruitment Prerequisites
+enum PrerequisiteGender { ANY, MALE, FEMALE }
+@export var prerequisites: Array[FriendData] = []
+@export var prerequisite_gender: PrerequisiteGender = PrerequisiteGender.ANY
 
 # Friend stats
 @export var mood: int = 100
