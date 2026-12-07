@@ -4,6 +4,10 @@ class_name FriendInfoPanel
 
 signal buy_requested(friend_data: FriendData)
 
+
+const GROUP_INFO_TEXT := Color("#68459A")
+const PREREQUISITE_INFO_TEXT := Color("#A34A3A")
+
 var default_disabled_texture: Texture2D
 @onready var portrait: Sprite2D = $Portrait
 
@@ -75,6 +79,8 @@ func setup(friend_data: FriendData, system: Node) -> void:
 func update_recruitment_info() -> void:
 	group_label.hide()
 	prerequisite_label.hide()
+	group_label.add_theme_color_override(&"font_color", GROUP_INFO_TEXT)
+	prerequisite_label.add_theme_color_override(&"font_color", PREREQUISITE_INFO_TEXT)
 
 	if data == null or recruitment_system == null or data.unlocked:
 		return
