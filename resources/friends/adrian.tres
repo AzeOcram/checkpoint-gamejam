@@ -13,7 +13,7 @@
 script = ExtResource("1_pq5e7")
 friend_name = "Adrian Louis Llorca"
 desc = "Boys at the Back"
-recruitment_cost = 1500
+recruitment_cost = 0
 social_battery_generation = 14
 luck = 0.05
 mood = 85

@@ -7,11 +7,14 @@
 [ext_resource type="Texture2D" uid="uid://b3h75k307w8wg" path="res://assets/art/characters/CLASSMATES/Guitarist/IMG_2993.PNG" id="3_05f5a"]
 [ext_resource type="Resource" uid="uid://bly3n7n822msg" path="res://resources/friend_qna/talk.tres" id="3_723tu"]
 
+[ext_resource type="Resource" uid="uid://b1tf1ev68lubf" path="res://resources/friends/elisha.tres" id="4_prerequisite"]
+
 [resource]
 script = ExtResource("1_mru2a")
 friend_name = "Jonathan Batumbakal"
 desc = "Guitarista"
 recruitment_cost = 2000
+prerequisites = Array[ExtResource("1_mru2a")]([ExtResource("4_prerequisite")])
 social_battery_generation = 11
 luck = 0.08
 mood = 95

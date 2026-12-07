@@ -13,7 +13,7 @@
 script = ExtResource("1_cfs5s")
 friend_name = "Marc Lancelot Odon "
 desc = "Boys at the Back"
-recruitment_cost = 1500
+recruitment_cost = 0
 social_battery_generation = 7
 luck = 0.08
 mood = 95

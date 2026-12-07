@@ -12,7 +12,7 @@
 script = ExtResource("1_jn87y")
 friend_name = "Ronell Cristobal"
 desc = "The Class Treasurer"
-recruitment_cost = 3000
+recruitment_cost = 0
 social_battery_generation = 15
 luck = 0.05
 mood = 85

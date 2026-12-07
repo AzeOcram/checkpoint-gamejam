@@ -7,6 +7,7 @@ const FRIEND_RECRUITMENT_QTE_SCENE = preload("res://scenes/qte/friend_recruitmen
 const FRIEND_SCENE = preload("res://scenes/friends/friend.tscn")
 
 var available_friends: Array[FriendData] = []
+var available_groups: Array[FriendGroupData] = []
 var friends: Array[FriendNode] = []
 var recruitment_in_progress: bool = false
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 func load_friend_data() -> void:
 	available_friends.clear()
+	available_groups.clear()
 
 	var collection := load("res://resources/friends/collection.tres") as FriendCollection
 
@@ -35,20 +37,76 @@ func load_friend_data() -> void:
 		return
 
 	available_friends = collection.friends.duplicate()
+	available_groups = collection.groups.duplicate()
 
 	print("========== FRIEND DATA DIAGNOSTICS ==========")
 	print("Total friends loaded: ", available_friends.size())
+	print("Total friend groups loaded: ", available_groups.size())
 
 	for friend_data in available_friends:
 		print("[LOADED] ", friend_data.friend_name)
 
 	print("=============================================")
 
+
+func get_friend_group(friend_data: FriendData) -> FriendGroupData:
+	for group_data in available_groups:
+		if group_data.members.has(friend_data):
+			return group_data
+
+	return null
+
+
+func get_recruitment_cost(friend_data: FriendData) -> int:
+	if friend_data == null:
+		return 0
+
+	var group_data := get_friend_group(friend_data)
+	if group_data != null:
+		return group_data.group_recruitment_cost
+
+	return friend_data.recruitment_cost
+
+
+func get_unmet_prerequisites(friend_data: FriendData) -> Array[FriendData]:
+	var unmet_prerequisites: Array[FriendData] = []
+
+	if friend_data == null:
+		return unmet_prerequisites
+
+	if friend_data.prerequisite_gender == FriendData.PrerequisiteGender.MALE and Player.gender != Player.Gender.MALE:
+		return unmet_prerequisites
+
+	if friend_data.prerequisite_gender == FriendData.PrerequisiteGender.FEMALE and Player.gender != Player.Gender.FEMALE:
+		return unmet_prerequisites
+
+	for prerequisite in friend_data.prerequisites:
+		if prerequisite == null or not prerequisite.unlocked:
+			unmet_prerequisites.append(prerequisite)
+
+	return unmet_prerequisites
+
+
+func has_met_prerequisites(friend_data: FriendData) -> bool:
+	return get_unmet_prerequisites(friend_data).is_empty()
+
+
 func can_recruit(friend_data: FriendData) -> bool:
 	if friend_data == null:
 		return false
 
 	if friend_data.unlocked or recruitment_in_progress:
+		return false
+
+	var group_data := get_friend_group(friend_data)
+	if group_data != null:
+		for member in group_data.members:
+			if member == null or member.unlocked:
+				return false
+
+		return social_battery_system.can_afford(group_data.group_recruitment_cost)
+
+	if not has_met_prerequisites(friend_data):
 		return false
 
 	return social_battery_system.can_afford(friend_data.recruitment_cost)
@@ -86,7 +144,13 @@ func _on_recruitment_qte_finished(result: QTEData.Result, friend_data: FriendDat
 	if friend_data == null or friend_data.unlocked:
 		return
 
-	if not social_battery_system.spend(friend_data.recruitment_cost):
+	var group_data := get_friend_group(friend_data)
+	var cost := friend_data.recruitment_cost
+
+	if group_data != null:
+		cost = group_data.group_recruitment_cost
+
+	if not social_battery_system.spend(cost):
 		print("Not enough Social Battery to recruit ", friend_data.friend_name)
 		return
 
@@ -97,10 +161,17 @@ func _on_recruitment_qte_finished(result: QTEData.Result, friend_data: FriendDat
 			0
 		)
 
-	_complete_recruitment(friend_data)
+	if group_data != null:
+		for member in group_data.members:
+			_complete_recruitment(member)
+	else:
+		_complete_recruitment(friend_data)
 
 
 func _complete_recruitment(friend_data: FriendData) -> FriendNode:
+	if friend_data == null or friend_data.unlocked:
+		return null
+
 	friend_data.unlocked = true
 
 	if not Player.recruited_friends.has(friend_data):
@@ -119,6 +190,7 @@ func _complete_recruitment(friend_data: FriendData) -> FriendNode:
 
 func get_friends_amount() -> int:
 	return friends.size()
+
 
 func _restore_recruited_friends() -> void:
 	for friend_data in Player.recruited_friends:
