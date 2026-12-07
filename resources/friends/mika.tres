@@ -9,11 +9,14 @@
 [ext_resource type="Resource" uid="uid://b4jgjjf7e6ssj" path="res://resources/friend_qna/notes.tres" id="4_qaq5k"]
 [ext_resource type="Resource" uid="uid://clej7k1cjuvb5" path="res://resources/friend_qna/down.tres" id="5_ej1tj"]
 
+[ext_resource type="Resource" uid="uid://dv2ktf70kyn5o" path="res://resources/friends/thea.tres" id="4_prerequisite"]
+
 [resource]
 script = ExtResource("1_2tdk8")
 friend_name = "Mikaela May Lopez"
 desc = "Kikay"
 recruitment_cost = 2000
+prerequisites = Array[ExtResource("1_2tdk8")]([ExtResource("4_prerequisite")])
 social_battery_generation = 7
 luck = 0.25
 mood = 90
