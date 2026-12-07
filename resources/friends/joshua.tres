@@ -12,7 +12,7 @@
 script = ExtResource("1_c71ob")
 friend_name = "Joshua Ren Magalona"
 desc = "Nerd Guy"
-recruitment_cost = 700
+recruitment_cost = 0
 social_battery_generation = 4
 luck = 0.05
 mood = 95
