@@ -13,7 +13,7 @@
 script = ExtResource("1_y0qpp")
 friend_name = "Deziree Cariaga"
 desc = "The Auditor"
-recruitment_cost = 1000
+recruitment_cost = 0
 social_battery_generation = 8
 luck = 0.05
 mood = 95
