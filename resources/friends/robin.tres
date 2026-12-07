@@ -7,14 +7,13 @@
 [ext_resource type="Texture2D" uid="uid://dlxoixwxeyx8r" path="res://assets/art/characters/CLASSMATES/President/IMG_2960.PNG" id="3_20vlf"]
 [ext_resource type="Resource" uid="uid://bly3n7n822msg" path="res://resources/friend_qna/talk.tres" id="3_iwxpk"]
 
-[ext_resource type="Resource" uid="uid://c1wevfv7rc7ln" path="res://resources/friends/dayana.tres" id="4_prerequisite"]
 
 [resource]
 script = ExtResource("1_r8pvq")
 friend_name = "Robin Tolentino"
 desc = "The Class President"
 recruitment_cost = 1000
-prerequisites = Array[ExtResource("1_r8pvq")]([ExtResource("4_prerequisite")])
+prerequisite_paths = Array[String](["res://resources/friends/dayana.tres"])
 social_battery_generation = 12
 luck = 0.05
 mood = 95
