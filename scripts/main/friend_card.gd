@@ -17,6 +17,10 @@ const MOOD_ICON_MAX := preload("res://assets/art/moods/Happy.PNG")
 const NAME_FONT_SIZE := 7
 const MIN_NAME_FONT_SIZE := 4
 const LOCKED_SHADE := Color(0.35, 0.35, 0.35, 1.0)
+const GROUP_INFO_BG := Color("#EEE5FA")
+const GROUP_INFO_TEXT := Color("#68459A")
+const PREREQUISITE_INFO_BG := Color("#FCE8DF")
+const PREREQUISITE_INFO_TEXT := Color("#A34A3A")
 const PRESS_SCALE := Vector2(0.96, 0.96)
 
 
@@ -41,8 +45,8 @@ func _ready() -> void:
 	recruitment_info_label = Label.new()
 	recruitment_info_label.name = "RecruitmentInfoLabel"
 	recruitment_info_label.add_theme_font_size_override(&"font_size", 6)
-	recruitment_info_label.add_theme_color_override(&"font_color", Color("#A34A3A"))
 	recruitment_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	recruitment_info_label.add_theme_stylebox_override("normal", _make_info_style(GROUP_INFO_BG))
 	recruitment_info_label.visible = false
 	stats.add_child(recruitment_info_label)
 
@@ -91,6 +95,8 @@ func update_recruitment_info() -> void:
 	var group_data: FriendGroupData = recruitment_system.get_friend_group(data)
 	if group_data != null:
 		recruitment_info_label.text = "Group: " + group_data.group_name
+		recruitment_info_label.add_theme_color_override(&"font_color", GROUP_INFO_TEXT)
+		recruitment_info_label.add_theme_stylebox_override("normal", _make_info_style(GROUP_INFO_BG))
 		recruitment_info_label.visible = true
 		return
 
@@ -103,7 +109,20 @@ func update_recruitment_info() -> void:
 
 	if not prerequisite_names.is_empty():
 		recruitment_info_label.text = "Requires: " + ", ".join(prerequisite_names)
+		recruitment_info_label.add_theme_color_override(&"font_color", PREREQUISITE_INFO_TEXT)
+		recruitment_info_label.add_theme_stylebox_override("normal", _make_info_style(PREREQUISITE_INFO_BG))
 		recruitment_info_label.visible = true
+
+
+func _make_info_style(background_color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background_color
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 2
+	style.content_margin_top = 1
+	style.content_margin_right = 2
+	style.content_margin_bottom = 1
+	return style
 
 
 func is_locked() -> bool:
