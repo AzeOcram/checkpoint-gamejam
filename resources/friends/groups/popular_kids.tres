@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FriendGroupData" format=3]
+
+[ext_resource type="Script" uid="uid://chluj6iek0are" path="res://resources/friends/friend_data.gd" id="1_friend_data"]
+[ext_resource type="Script" path="res://resources/friends/friend_group_data.gd" id="2_group_data"]
+[ext_resource type="Resource" uid="uid://bxq0npbmosyqt" path="res://resources/friends/mareez.tres" id="3_friend"]
+[ext_resource type="Resource" uid="uid://bbn46tkdpkchb" path="res://resources/friends/josefina.tres" id="4_friend"]
+[ext_resource type="Resource" uid="uid://dplvgbqoj74qn" path="res://resources/friends/ashley.tres" id="5_friend"]
+
+[resource]
+script = ExtResource("2_group_data")
+group_name = "Popular Kids"
+members = Array[ExtResource("1_friend_data")]([ExtResource("3_friend"), ExtResource("4_friend"), ExtResource("5_friend")])
+group_recruitment_cost = 13600

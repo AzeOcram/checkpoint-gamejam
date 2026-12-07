@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FriendGroupData" format=3]
+
+[ext_resource type="Script" uid="uid://chluj6iek0are" path="res://resources/friends/friend_data.gd" id="1_friend_data"]
+[ext_resource type="Script" path="res://resources/friends/friend_group_data.gd" id="2_group_data"]
+[ext_resource type="Resource" uid="uid://bgm1fboqf1fq5" path="res://resources/friends/enzo.tres" id="3_friend"]
+[ext_resource type="Resource" uid="uid://oovvo5bmigb2" path="res://resources/friends/jorge.tres" id="4_friend"]
+[ext_resource type="Resource" uid="uid://df6oyavgohfyd" path="res://resources/friends/adrian.tres" id="5_friend"]
+[ext_resource type="Resource" uid="uid://cjyhyt2quxbuu" path="res://resources/friends/marc.tres" id="6_friend"]
+
+[resource]
+script = ExtResource("2_group_data")
+group_name = "Boys at the Back"
+members = Array[ExtResource("1_friend_data")]([ExtResource("3_friend"), ExtResource("4_friend"), ExtResource("5_friend"), ExtResource("6_friend")])
+group_recruitment_cost = 4560
