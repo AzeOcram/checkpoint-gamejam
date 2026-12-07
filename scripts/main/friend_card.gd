@@ -33,7 +33,7 @@ const PRESS_SCALE := Vector2(0.96, 0.96)
 
 
 var data: FriendData
-var recruitment_system: Node
+var recruitment_system
 var recruitment_info_label: Label
 
 
@@ -47,7 +47,7 @@ func _ready() -> void:
 	stats.add_child(recruitment_info_label)
 
 
-func setup(friend_data: FriendData, system: Node) -> void:
+func setup(friend_data: FriendData, system) -> void:
 	data = friend_data
 	recruitment_system = system
 	portrait.texture = data.sprite
