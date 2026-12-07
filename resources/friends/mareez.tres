@@ -13,7 +13,7 @@
 script = ExtResource("1_n5r15")
 friend_name = "Mareez Ysulat"
 desc = "Popular Girl"
-recruitment_cost = 7000
+recruitment_cost = 0
 social_battery_generation = 18
 luck = 0.2
 mood = 85
