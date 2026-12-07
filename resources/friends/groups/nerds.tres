@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FriendGroupData" format=3]
+
+[ext_resource type="Script" path="res://resources/friends/friend_group_data.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://d0gv2cpxaqqb6" path="res://resources/friends/cath.tres" id="2_friend"]
+[ext_resource type="Resource" uid="uid://dgi7xvmohfmch" path="res://resources/friends/joshua.tres" id="3_friend"]
+
+[resource]
+script = ExtResource("1_script")
+group_name = "Nerds"
+members = Array[Resource]([ExtResource("2_friend"), ExtResource("3_friend")])
+group_recruitment_cost = 720
