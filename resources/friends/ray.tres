@@ -7,11 +7,15 @@
 [ext_resource type="Resource" uid="uid://b4jgjjf7e6ssj" path="res://resources/friend_qna/notes.tres" id="3_cpi80"]
 [ext_resource type="Texture2D" uid="uid://osja1gkjasu0" path="res://assets/art/characters/CLASSMATES/Jowa 2/IMG_2977.PNG" id="3_ox8mm"]
 
+[ext_resource type="Resource" uid="uid://cjt8h7kauqfm0" path="res://resources/friends/zei.tres" id="4_prerequisite"]
+
 [resource]
 script = ExtResource("1_aoq54")
 friend_name = "Ray Marquez Jr."
 desc = "Lover"
 recruitment_cost = 4000
+prerequisites = Array[ExtResource("1_aoq54")]([ExtResource("4_prerequisite")])
+prerequisite_gender = 2
 social_battery_generation = 8
 luck = 0.1
 mood = 95
