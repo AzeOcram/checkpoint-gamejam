@@ -50,3 +50,9 @@ var luck_bonus_claimed: bool = false
 # Friend QTEs - Shared resources
 @export_group("Friend QTEs")
 @export var friend_qtes: Array[FriendQTEData] = []
+
+
+# Dialogue properties
+@export_group("Dialogue")
+@export var dialogue_portrait: Texture2D
+@export var dialogue_id: StringName
