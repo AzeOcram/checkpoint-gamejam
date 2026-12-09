@@ -125,9 +125,11 @@ right_character_data = ExtResource("3_x8cx5")
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -120.0
-offset_right = 120.0
+offset_top = -180.0
+offset_right = 160.0
+offset_bottom = 0.0
 grow_vertical = 0
+stretch_mode = 5
 
 [node name="RightCharacter" type="TextureRect" parent="." unique_id=513822705]
 anchors_preset = 3
@@ -135,10 +137,12 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -120.0
+offset_left = -160.0
+offset_top = -180.0
+offset_bottom = 0.0
 grow_horizontal = 0
 grow_vertical = 0
+stretch_mode = 5
 
 [node name="Balloon" type="Control" parent="." unique_id=1177332107]
 unique_name_in_owner = true
@@ -146,9 +150,9 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 61.0
+offset_left = 0.0
 offset_top = 63.0
-offset_right = 2.0
+offset_right = 0.0
 offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -160,7 +164,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -71.0
+offset_top = -82.0
 grow_horizontal = 2
 grow_vertical = 0
 
