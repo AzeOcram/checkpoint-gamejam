@@ -34,6 +34,5 @@ recruitment_failure_label = "Don’t you have anything better to do?"
 recruitment_success_feedback = "Nice nice"
 recruitment_failure_feedback = "Yes, but who even wants to do school work right now?"
 friend_qtes = Array[ExtResource("1_vbki8")]([ExtResource("2_yyxgh"), ExtResource("3_iahrl"), ExtResource("4_6yqej"), ExtResource("5_d30by"), ExtResource("6_ej6kv")])
-dialogue_portrait = ExtResource("2_yi5at")
 dialogue_id = &"CJ"
 metadata/_custom_type_script = "uid://chluj6iek0are"
