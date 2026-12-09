@@ -78,6 +78,10 @@ var mutation_cooldown: Timer = Timer.new()
 ## The two character portraits.
 @onready var left_character: TextureRect = $LeftCharacter
 @onready var right_character: TextureRect = $RightCharacter
+@onready var dialogue_container: MarginContainer = $Balloon/MarginContainer
+
+const CHARACTER_SLOT_WIDTH: float = 120.0
+const CHARACTER_SLOT_HEIGHT: float = 180.0
 
 ## The active transition between speakers.
 var portrait_tween: Tween
@@ -197,21 +201,19 @@ func update_character_portraits() -> void:
 		if not is_instance_valid(right_character.texture):
 			right_character.texture = right_character_data.sprite
 
-	var speaker: String = dialogue_line.character
+	# Position each available portrait against the bottom edge.
+	update_portrait_position(left_character, false)
+	update_portrait_position(right_character, true)
 
-	# Hide both portraits when there is no speaker.
-	if speaker.is_empty():
-		left_character.hide()
-		right_character.hide()
-		return
+	var speaker: String = dialogue_line.character
 
 	# Check which character is speaking.
 	var left_is_speaking: bool = is_instance_valid(left_character_data) and String(left_character_data.dialogue_id) == speaker
 	var right_is_speaking: bool = is_instance_valid(right_character_data) and String(right_character_data.dialogue_id) == speaker
 
-	# Keep both characters visible and highlight the active speaker.
-	left_character.show()
-	right_character.show()
+	# Keep assigned characters visible and leave empty slots hidden.
+	var left_slot_width: float = CHARACTER_SLOT_WIDTH if left_character.visible else 0.0
+	var right_slot_width: float = CHARACTER_SLOT_WIDTH if right_character.visible else 0.0
 
 	# Stop the previous transition before starting another one.
 	if is_instance_valid(portrait_tween):
@@ -221,17 +223,54 @@ func update_character_portraits() -> void:
 	portrait_tween.set_trans(Tween.TRANS_SINE)
 	portrait_tween.set_ease(Tween.EASE_IN_OUT)
 
-	# Keep the dialogue box full-width; only the text alignment changes per speaker.
+	# Place the dialogue area opposite the speaking character.
 	if left_is_speaking:
 		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		portrait_tween.tween_property(dialogue_container, "offset_left", left_slot_width, 0.3)
+		portrait_tween.tween_property(dialogue_container, "offset_right", 0.0, 0.3)
 	elif right_is_speaking:
 		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		portrait_tween.tween_property(dialogue_container, "offset_left", 0.0, 0.3)
+		portrait_tween.tween_property(dialogue_container, "offset_right", -right_slot_width, 0.3)
+	else:
+		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		portrait_tween.tween_property(dialogue_container, "offset_left", 0.0, 0.3)
+		portrait_tween.tween_property(dialogue_container, "offset_right", 0.0, 0.3)
+
+	# Dialogue text stays left-aligned for both speakers.
+	dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	# Smoothly fade the speaking character in and the other character down.
 	portrait_tween.tween_property(left_character, "modulate:a", 1.0 if left_is_speaking else 0.4, 0.3)
 	portrait_tween.tween_property(right_character, "modulate:a", 1.0 if right_is_speaking else 0.4, 0.3)
+
+
+## Fit a portrait inside its slot while keeping its bottom edge flush with the screen.
+func update_portrait_position(portrait: TextureRect, is_right: bool) -> void:
+	if portrait.texture == null:
+		portrait.hide()
+		return
+
+	var texture_size: Vector2 = portrait.texture.get_size()
+	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+		portrait.hide()
+		return
+
+	var scale_factor: float = minf(CHARACTER_SLOT_WIDTH / texture_size.x, CHARACTER_SLOT_HEIGHT / texture_size.y)
+	var portrait_size: Vector2 = texture_size * scale_factor
+
+	portrait.stretch_mode = TextureRect.STRETCH_SCALE
+	portrait.offset_top = -portrait_size.y
+	portrait.offset_bottom = 0.0
+
+	if is_right:
+		portrait.offset_left = -portrait_size.x
+		portrait.offset_right = 0.0
+	else:
+		portrait.offset_left = 0.0
+		portrait.offset_right = portrait_size.x
+
+	portrait.show()
 
 ## Go to the next line
 func next(next_id: String) -> void:
