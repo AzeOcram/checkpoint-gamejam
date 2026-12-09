@@ -128,7 +128,6 @@ anchor_bottom = 1.0
 offset_top = -180.0
 offset_right = 120.0
 grow_vertical = 0
-stretch_mode = 0
 
 [node name="RightCharacter" type="TextureRect" parent="." unique_id=513822705]
 anchors_preset = 3
@@ -138,10 +137,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -120.0
 offset_top = -180.0
-offset_bottom = 0.0
 grow_horizontal = 0
 grow_vertical = 0
-stretch_mode = 0
 
 [node name="Balloon" type="Control" parent="." unique_id=1177332107]
 unique_name_in_owner = true
