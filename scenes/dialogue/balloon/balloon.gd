@@ -79,6 +79,9 @@ var mutation_cooldown: Timer = Timer.new()
 @onready var left_character: TextureRect = $LeftCharacter
 @onready var right_character: TextureRect = $RightCharacter
 
+## The active transition between speakers.
+var portrait_tween: Tween
+
 
 func _ready() -> void:
 	balloon.hide()
@@ -178,7 +181,7 @@ func apply_dialogue_line() -> void:
 		balloon.focus_mode = Control.FOCUS_ALL
 		balloon.grab_focus()
 
-## Update character portraits based on the current speaker.
+## Update character portraits and dialogue layout based on the current speaker.
 func update_character_portraits() -> void:
 	# Assign the portrait textures.
 	left_character.texture = left_character_data.dialogue_portrait if is_instance_valid(left_character_data) else null
@@ -196,12 +199,33 @@ func update_character_portraits() -> void:
 	var left_is_speaking: bool = is_instance_valid(left_character_data) and String(left_character_data.dialogue_id) == speaker
 	var right_is_speaking: bool = is_instance_valid(right_character_data) and String(right_character_data.dialogue_id) == speaker
 
-	# Show both portraits and highlight the active speaker.
+	# Keep both characters visible and highlight the active speaker.
 	left_character.show()
 	right_character.show()
 
-	left_character.modulate.a = 1.0 if left_is_speaking else 0.4
-	right_character.modulate.a = 1.0 if right_is_speaking else 0.4
+	# Stop the previous transition before starting another one.
+	if is_instance_valid(portrait_tween):
+		portrait_tween.kill()
+
+	portrait_tween = create_tween().set_parallel(true)
+	portrait_tween.set_trans(Tween.TRANS_SINE)
+	portrait_tween.set_ease(Tween.EASE_IN_OUT)
+
+	# Move the dialogue area away from the speaking character.
+	if left_is_speaking:
+		portrait_tween.tween_property(balloon, "offset_left", 180.0, 0.3)
+		portrait_tween.tween_property(balloon, "offset_right", 2.0, 0.3)
+		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	elif right_is_speaking:
+		portrait_tween.tween_property(balloon, "offset_left", 61.0, 0.3)
+		portrait_tween.tween_property(balloon, "offset_right", -180.0, 0.3)
+		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	# Smoothly fade the speaking character in and the other character down.
+	portrait_tween.tween_property(left_character, "modulate:a", 1.0 if left_is_speaking else 0.4, 0.3)
+	portrait_tween.tween_property(right_character, "modulate:a", 1.0 if right_is_speaking else 0.4, 0.3)
 
 ## Go to the next line
 func next(next_id: String) -> void:
