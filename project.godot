@@ -19,6 +19,7 @@ config/icon="uid://p5hv27jfmfap"
 
 Player="*res://scripts/player/player.gd"
 SFX="*res://scripts/main/sfx.gd"
+DialogueManager="*uid://c3rodes2l3gxb"
 
 [display]
 
@@ -30,7 +31,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray()
+enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg")
 
 [input]
 
