@@ -183,9 +183,19 @@ func apply_dialogue_line() -> void:
 
 ## Update character portraits and dialogue layout based on the current speaker.
 func update_character_portraits() -> void:
-	# Assign the portrait textures.
-	left_character.texture = left_character_data.dialogue_portrait if is_instance_valid(left_character_data) else null
-	right_character.texture = right_character_data.dialogue_portrait if is_instance_valid(right_character_data) else null
+	# Prefer a dedicated dialogue portrait, but fall back to the existing character sprite.
+	left_character.texture = null
+	right_character.texture = null
+
+	if is_instance_valid(left_character_data):
+		left_character.texture = left_character_data.dialogue_portrait
+		if not is_instance_valid(left_character.texture):
+			left_character.texture = left_character_data.sprite
+
+	if is_instance_valid(right_character_data):
+		right_character.texture = right_character_data.dialogue_portrait
+		if not is_instance_valid(right_character.texture):
+			right_character.texture = right_character_data.sprite
 
 	var speaker: String = dialogue_line.character
 
@@ -211,15 +221,11 @@ func update_character_portraits() -> void:
 	portrait_tween.set_trans(Tween.TRANS_SINE)
 	portrait_tween.set_ease(Tween.EASE_IN_OUT)
 
-	# Move the dialogue area away from the speaking character.
+	# Keep the dialogue box full-width; only the text alignment changes per speaker.
 	if left_is_speaking:
-		portrait_tween.tween_property(balloon, "offset_left", 180.0, 0.3)
-		portrait_tween.tween_property(balloon, "offset_right", 2.0, 0.3)
 		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	elif right_is_speaking:
-		portrait_tween.tween_property(balloon, "offset_left", 61.0, 0.3)
-		portrait_tween.tween_property(balloon, "offset_right", -180.0, 0.3)
 		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
