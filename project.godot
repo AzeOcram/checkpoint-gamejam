@@ -19,7 +19,6 @@ config/icon="uid://p5hv27jfmfap"
 
 Player="*res://scripts/player/player.gd"
 SFX="*res://scripts/main/sfx.gd"
-DialogueManager="*uid://c3rodes2l3gxb"
 
 [dialogue_manager]
 
