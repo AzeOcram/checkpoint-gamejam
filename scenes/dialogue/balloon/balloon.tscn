@@ -125,8 +125,8 @@ right_character_data = ExtResource("3_x8cx5")
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -260.0
-offset_right = 90.0
+offset_top = -290.0
+offset_right = 120.0
 offset_bottom = -170.0
 grow_vertical = 0
 
@@ -136,8 +136,9 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -180.0
-offset_top = -260.0
+offset_left = -120.0
+offset_top = -290.0
+offset_bottom = -170.0
 grow_horizontal = 0
 grow_vertical = 0
 
