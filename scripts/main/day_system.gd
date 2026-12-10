@@ -1,4 +1,3 @@
-
 extends Node
 class_name DaySystem
 
@@ -15,6 +14,7 @@ var current_day: int = 1
 
 @onready var recruitment_system: Node = get_node("../RecruitmentSystem")
 @onready var qte_queue_manager: QTEQueueManager = get_node("../QTEQueueManager")
+@onready var bgm: AudioStreamPlayer2D = get_node("../../BGM")
 
 
 func _ready() -> void:
@@ -44,6 +44,15 @@ func _process(_delta: float) -> void:
 
 func _show_end_of_classes() -> void:
 	Player.pause_time()
+	qte_queue_manager.set_qtes_blocked(true)
+
+	while (
+		is_instance_valid(qte_queue_manager.active_qte)
+		or is_instance_valid(get_tree().root.find_child("QTEStartingScreen", true, false))
+	):
+		await get_tree().process_frame
+
+	bgm.stop()
 
 	var end_of_classes := END_OF_CLASSES_SCENE.instantiate()
 	get_tree().current_scene.add_child(end_of_classes)
@@ -51,6 +60,8 @@ func _show_end_of_classes() -> void:
 	await end_of_classes.animation_finished
 
 	end_of_classes.queue_free()
+	bgm.play()
+	qte_queue_manager.set_qtes_blocked(false)
 	Player.resume_time()
 
 
