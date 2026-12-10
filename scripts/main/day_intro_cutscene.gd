@@ -9,7 +9,7 @@ class_name DayIntroCutscene
 
 func _ready() -> void:
 	if Player.day_intro_played:
-		if not Player.resume_after_hangout:
+		if not Player.resume_after_day_transition:
 			queue_free()
 		return
 
