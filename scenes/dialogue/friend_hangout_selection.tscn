@@ -1,34 +1,37 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bpekwdv72f7nv"]
 
-[ext_resource type="Script" path="res://scripts/dialogues/friend_hangout_selection.gd" id="1_script"]
-[ext_resource type="Theme" path="res://resources/themes/main_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/main_menu/Art/Bg blurred.PNG" id="3_background"]
+[ext_resource type="Script" uid="uid://dfibuggp4fbjv" path="res://scripts/dialogues/friend_hangout_selection.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://ci2awbvgnfkxm" path="res://resources/themes/main_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://jgfjv7jes1v0" path="res://assets/ui/main_menu/Art/Bg blurred.PNG" id="3_background"]
 
-[node name="FriendHangoutSelection" type="CanvasLayer"]
+[node name="FriendHangoutSelection" type="CanvasLayer" unique_id=1175228687]
 layer = 90
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=1679242603]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -29.0
+offset_top = -32.0
+offset_right = 1.0
+offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_background")
 expand_mode = 1
-stretch_mode = 7
+stretch_mode = 5
 
-[node name="Overlay" type="ColorRect" parent="."]
+[node name="Overlay" type="ColorRect" parent="." unique_id=360622656]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0)
-mouse_filter = 0
 
-[node name="CenterContainer" type="CenterContainer" parent="Overlay"]
+[node name="CenterContainer" type="CenterContainer" parent="Overlay" unique_id=1137699269]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,40 +39,40 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="Overlay/CenterContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="Overlay/CenterContainer" unique_id=1258659369]
 custom_minimum_size = Vector2(260, 112)
 layout_mode = 2
 theme = ExtResource("2_theme")
 
-[node name="Content" type="VBoxContainer" parent="Overlay/CenterContainer/PanelContainer"]
+[node name="Content" type="VBoxContainer" parent="Overlay/CenterContainer/PanelContainer" unique_id=332204033]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="TitleLabel" type="Label" parent="Overlay/CenterContainer/PanelContainer/Content"]
+[node name="TitleLabel" type="Label" parent="Overlay/CenterContainer/PanelContainer/Content" unique_id=739279216]
 layout_mode = 2
 theme_override_font_sizes/font_size = 9
 text = "WHO WILL YOU HANG OUT WITH?"
 horizontal_alignment = 1
 
-[node name="DescriptionLabel" type="Label" parent="Overlay/CenterContainer/PanelContainer/Content"]
+[node name="DescriptionLabel" type="Label" parent="Overlay/CenterContainer/PanelContainer/Content" unique_id=903307446]
 layout_mode = 2
 theme_override_font_sizes/font_size = 6
 text = "Choose one friend to spend time with."
 horizontal_alignment = 1
 
-[node name="FriendOptions" type="HBoxContainer" parent="Overlay/CenterContainer/PanelContainer/Content"]
+[node name="FriendOptions" type="HBoxContainer" parent="Overlay/CenterContainer/PanelContainer/Content" unique_id=2027689249]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="EmptyLabel" type="Label" parent="Overlay/CenterContainer/PanelContainer/Content"]
+[node name="EmptyLabel" type="Label" parent="Overlay/CenterContainer/PanelContainer/Content" unique_id=1072888562]
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 7
 text = "No friends available."
 horizontal_alignment = 1
 
-[node name="GoHomeButton" type="Button" parent="Overlay/CenterContainer/PanelContainer/Content"]
+[node name="GoHomeButton" type="Button" parent="Overlay/CenterContainer/PanelContainer/Content" unique_id=1408014760]
 layout_mode = 2
 theme_override_font_sizes/font_size = 7
 text = "Go Home"
