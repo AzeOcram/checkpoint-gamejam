@@ -2,7 +2,6 @@ extends CanvasLayer
 
 
 const DIALOGUE_BALLOON_SCENE: PackedScene = preload("res://scenes/dialogue/balloon/balloon.tscn")
-const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 
 
 var friend_data: FriendData
@@ -25,4 +24,4 @@ func _ready() -> void:
 	Player.completed_hangouts.append(friend_data)
 	Player.pending_hangout_friend = null
 
-	get_tree().change_scene_to_packed(MAIN_SCENE)
+	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
