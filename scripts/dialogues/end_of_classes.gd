@@ -1,4 +1,3 @@
-
 extends CanvasLayer
 
 signal animation_finished
@@ -13,7 +12,7 @@ func _ready() -> void:
 	var digit4_start := digit4.position
 
 	# Briefly display 3PM before rolling.
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(1.5).timeout
 
 	var tween := create_tween()
 	tween.set_parallel(true)
@@ -25,7 +24,7 @@ func _ready() -> void:
 		digit3,
 		"position",
 		digit3_start + Vector2(0, -30),
-		0.7
+		2.0
 	)
 
 	# Slide 4 upward into the original position of 3.
@@ -33,9 +32,10 @@ func _ready() -> void:
 		digit4,
 		"position",
 		digit3_start,
-		0.7
+		2.0
 	)
 
 	await tween.finished
+	await get_tree().create_timer(1.0).timeout
 
 	animation_finished.emit()
