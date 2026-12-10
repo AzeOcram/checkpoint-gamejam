@@ -1,5 +1,5 @@
-
 extends CanvasLayer
+class_name DialogueBalloon
 ## A basic dialogue balloon for use with Dialogue Manager.
 
 
@@ -20,6 +20,12 @@ extends CanvasLayer
 
 ## The action to use to skip typing the dialogue
 @export var skip_action: StringName = &"ui_cancel"
+
+## Whether dialogue typing can be skipped.
+var allow_skip: bool = true
+
+## The FriendData currently speaking in a hangout.
+var friend_character_data: FriendData
 
 ## The FriendData resources for the characters.
 @export_group("Characters")
@@ -200,26 +206,31 @@ func get_speaker_data(speaker: String) -> MainCharacter:
 ## Update the single character portrait based on the current speaker.
 func update_character_portrait() -> void:
 	var speaker: String = dialogue_line.character
-	var speaker_data: MainCharacter = get_speaker_data(speaker)
+	var new_texture: Texture2D
 
-	if not is_instance_valid(speaker_data):
+	if speaker == "Friend" and is_instance_valid(friend_character_data):
+		new_texture = friend_character_data.dialogue_portrait
+		if not is_instance_valid(new_texture):
+			new_texture = friend_character_data.sprite
+	else:
+		var speaker_data: MainCharacter = get_speaker_data(speaker)
+		if not is_instance_valid(speaker_data):
+			portrait.texture = null
+			portrait.visible = false
+			current_speaker = ""
+			return
+
+		new_texture = speaker_data.dialogue_portrait
+		if not is_instance_valid(new_texture):
+			new_texture = speaker_data.sprite
+
+	if not is_instance_valid(new_texture):
 		portrait.texture = null
 		portrait.visible = false
 		current_speaker = ""
 		return
 
-	# Prefer a dedicated dialogue portrait, but fall back to the existing character sprite.
-	var new_texture: Texture2D = speaker_data.dialogue_portrait
-	if not is_instance_valid(new_texture):
-		new_texture = speaker_data.sprite
-
-	if not is_instance_valid(new_texture):
-		portrait.texture = null
-		portrait.visible = false
-		current_speaker = ""
-		return
-
-	# Do nothing if the same character is already displayed.
+	# Do nothing if the same portrait is already displayed.
 	if current_speaker == speaker and portrait.texture == new_texture:
 		return
 
@@ -268,7 +279,7 @@ func _on_mutated(mutation: Dictionary) -> void:
 
 func _on_balloon_gui_input(event: InputEvent) -> void:
 	# See if we need to skip typing of the dialogue
-	if dialogue_label.is_typing:
+	if dialogue_label.is_typing and allow_skip:
 		var mouse_was_clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
 		var skip_button_was_pressed: bool = event.is_action_pressed(skip_action)
 		if mouse_was_clicked or skip_button_was_pressed:

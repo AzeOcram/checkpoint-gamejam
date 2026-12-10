@@ -8,6 +8,8 @@ signal game_won # Optional signal for modular listeners
 const MINUTES_PER_DAY: float = 1.5
 const QTE_CUTOFF_MINUTES: float = 15.0 / 60.0
 const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
+const FRIEND_HANGOUT_SELECTION_SCENE: PackedScene = preload("res://scenes/dialogue/friend_hangout_selection.tscn")
+const DIALOGUE_BALLOON_SCENE: PackedScene = preload("res://scenes/dialogue/balloon/balloon.tscn")
 
 var current_day: int = 1
 
@@ -16,6 +18,7 @@ var current_day: int = 1
 @onready var recruitment_system: Node = get_node("../RecruitmentSystem")
 @onready var qte_queue_manager: QTEQueueManager = get_node("../QTEQueueManager")
 @onready var bgm: AudioStreamPlayer2D = get_node("../../BGM")
+@onready var day_intro_cutscene: DayIntroCutscene = get_node("../../DayIntroCutscene")
 
 
 func _ready() -> void:
@@ -67,8 +70,58 @@ func _show_end_of_classes() -> void:
 
 	end_of_classes.queue_free()
 	bgm.play()
+
+	if current_day < 10:
+		var eligible_friends := _get_eligible_hangout_friends()
+		var selected_friend := await _show_friend_selection(eligible_friends)
+
+		if is_instance_valid(selected_friend):
+			await _play_hangout(selected_friend)
+
+		await day_intro_cutscene.play_day_intro(current_day)
+
 	qte_queue_manager.set_qtes_blocked(false)
 	Player.resume_time()
+
+
+func _get_eligible_hangout_friends() -> Array[FriendData]:
+	var eligible_friends: Array[FriendData] = []
+
+	for friend in Player.recruited_friends:
+		if not Player.completed_hangouts.has(friend):
+			eligible_friends.append(friend)
+
+	eligible_friends.shuffle()
+
+	if eligible_friends.size() > 3:
+		eligible_friends.resize(3)
+
+	return eligible_friends
+
+
+func _show_friend_selection(friends: Array[FriendData]) -> FriendData:
+	var selection := FRIEND_HANGOUT_SELECTION_SCENE.instantiate() as FriendHangoutSelection
+	get_tree().current_scene.add_child(selection)
+	selection.setup(friends)
+
+	var selected_friend: FriendData = await selection.selection_finished
+	selection.queue_free()
+
+	return selected_friend
+
+
+func _play_hangout(friend: FriendData) -> void:
+	var balloon := DIALOGUE_BALLOON_SCENE.instantiate() as DialogueBalloon
+	balloon.dialogue_resource = friend.hangout_dialogue
+	balloon.friend_character_data = friend
+	balloon.allow_skip = false
+	get_tree().root.add_child(balloon)
+	balloon.start()
+
+	await balloon.tree_exited
+
+	friend.connection = mini(friend.connection + 50, 100)
+	Player.completed_hangouts.append(friend)
 
 
 func _handle_victory() -> void:

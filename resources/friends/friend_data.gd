@@ -56,3 +56,4 @@ var luck_bonus_claimed: bool = false
 @export_group("Dialogue")
 @export var dialogue_portrait: Texture2D
 @export var dialogue_id: StringName
+@export var hangout_dialogue: DialogueResource = preload("res://resources/dialogues/hangout_test.dialogue")
