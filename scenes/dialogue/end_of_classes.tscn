@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://bnbv25wpy7l3m"]
 
 [ext_resource type="Theme" uid="uid://ci2awbvgnfkxm" path="res://resources/themes/main_theme.tres" id="1_om3lj"]
+[ext_resource type="Script" uid="uid://co42126k1hii6" path="res://scripts/dialogues/end_of_classes.gd" id="1_pnrx1"]
 
 [node name="EndOfClasses" type="CanvasLayer" unique_id=94407150]
+script = ExtResource("1_pnrx1")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1977156159]
 anchors_preset = 15
