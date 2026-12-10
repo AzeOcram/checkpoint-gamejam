@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://07ynb0forhl0"
+path="res://.godot/imported/hangout_test.dialogue-6621994663dd828b6de00dfff74396f3.tres"
+
+[deps]
+
+source_file="res://resources/dialogues/hangout_test.dialogue"
+dest_files=["res://.godot/imported/hangout_test.dialogue-6621994663dd828b6de00dfff74396f3.tres"]
+
+[params]
+
+defaults=true

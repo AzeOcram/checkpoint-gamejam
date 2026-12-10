@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b6l7toebslxh"]
 
-[ext_resource type="Script" path="res://scripts/dialogues/friend_hangout.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://dldbo5rhwwtgy" path="res://assets/ui/main_menu/Art/Bg blurred.PNG" id="2_background"]
+[ext_resource type="Script" uid="uid://b84puvk55vmwt" path="res://scripts/dialogues/friend_hangout.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dldbo5rhwwtgy" path="res://assets/ui/main_menu/Play 1.PNG" id="2_background"]
 
-[node name="FriendHangout" type="CanvasLayer"]
-layer = 90
+[node name="FriendHangout" type="CanvasLayer" unique_id=898808486]
 process_mode = 3
+layer = 90
 script = ExtResource("1_script")
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=710030787]
 position = Vector2(157, 87)
 scale = Vector2(0.85, 0.85)
 texture = ExtResource("2_background")
