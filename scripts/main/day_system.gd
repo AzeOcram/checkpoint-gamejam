@@ -9,7 +9,6 @@ const MINUTES_PER_DAY: float = 1.5
 const QTE_CUTOFF_MINUTES: float = 15.0 / 60.0
 const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
 const FRIEND_HANGOUT_SELECTION_SCENE: PackedScene = preload("res://scenes/dialogue/friend_hangout_selection.tscn")
-const FRIEND_HANGOUT_SCENE: PackedScene = preload("res://scenes/dialogue/friend_hangout.tscn")
 
 var current_day: int = 1
 
@@ -24,6 +23,10 @@ var current_day: int = 1
 func _ready() -> void:
 	current_day = get_day()
 	update_day_label()
+
+	if Player.resume_after_day_transition:
+		qte_queue_manager.set_qtes_blocked(true)
+		call_deferred("_resume_after_day_transition")
 
 
 func _process(_delta: float) -> void:
@@ -69,67 +72,23 @@ func _show_end_of_classes() -> void:
 	await end_of_classes.animation_finished
 
 	end_of_classes.queue_free()
-	bgm.play()
 
 	if current_day < 10:
-		var eligible_friends := _get_eligible_hangout_friends()
-		var selected_friend := await _show_friend_selection(eligible_friends)
+		Player.pending_hangout_friend = null
+		Player.resume_after_day_transition = true
+		get_tree().change_scene_to_packed(FRIEND_HANGOUT_SELECTION_SCENE)
+		return
 
-		if is_instance_valid(selected_friend):
-			await _play_hangout(selected_friend)
-
-		await day_intro_cutscene.play_day_intro(current_day)
-
+	bgm.play()
 	qte_queue_manager.set_qtes_blocked(false)
 	Player.resume_time()
 
 
-func _get_eligible_hangout_friends() -> Array[FriendData]:
-	var eligible_friends: Array[FriendData] = []
-
-	for friend in Player.recruited_friends:
-		if not Player.completed_hangouts.has(friend):
-			eligible_friends.append(friend)
-
-	eligible_friends.shuffle()
-
-	if eligible_friends.size() > 3:
-		eligible_friends.resize(3)
-
-	return eligible_friends
-
-
-func _show_friend_selection(friends: Array[FriendData]) -> FriendData:
-	var selection: CanvasLayer = FRIEND_HANGOUT_SELECTION_SCENE.instantiate()
-	get_tree().current_scene.add_child(selection)
-	selection.call("setup", friends)
-
-	var selected_friend: FriendData = await Signal(selection, "selection_finished")
-	selection.queue_free()
-
-	return selected_friend
-
-
-func _play_hangout(friend: FriendData) -> void:
-	var main_scene: Node = get_tree().current_scene
-	var hangout: CanvasLayer = FRIEND_HANGOUT_SCENE.instantiate()
-	hangout.process_mode = Node.PROCESS_MODE_ALWAYS
-	hangout.call("setup", friend)
-
-	main_scene.hide()
-	get_tree().paused = true
-	get_tree().root.add_child(hangout)
-	get_tree().current_scene = hangout
-
-	await Signal(hangout, "hangout_finished")
-
-	hangout.queue_free()
-	get_tree().current_scene = main_scene
-	main_scene.show()
-	get_tree().paused = false
-
-	friend.connection = mini(friend.connection + 50, 100)
-	Player.completed_hangouts.append(friend)
+func _resume_after_day_transition() -> void:
+	await day_intro_cutscene.play_day_intro(current_day)
+	qte_queue_manager.set_qtes_blocked(false)
+	Player.resume_time()
+	Player.resume_after_day_transition = false
 
 
 func _handle_victory() -> void:
