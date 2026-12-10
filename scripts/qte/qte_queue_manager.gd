@@ -5,6 +5,7 @@ class_name QTEQueueManager
 
 var qte_queue: Array[Dictionary] = []
 var active_qte: BaseQTE = null
+var qtes_blocked: bool = false
 
 
 func enqueue_qte(
@@ -30,8 +31,18 @@ func enqueue_qte(
 	_start_next_qte()
 
 
+func set_qtes_blocked(blocked: bool) -> void:
+	qtes_blocked = blocked
+
+	if not qtes_blocked:
+		_start_next_qte()
+
+
 func _start_next_qte() -> void:
 	if not is_inside_tree():
+		return
+
+	if qtes_blocked:
 		return
 
 	if is_instance_valid(active_qte):
