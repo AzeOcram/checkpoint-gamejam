@@ -9,7 +9,7 @@ const MINUTES_PER_DAY: float = 1.5
 const QTE_CUTOFF_MINUTES: float = 15.0 / 60.0
 const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
 const FRIEND_HANGOUT_SELECTION_SCENE: PackedScene = preload("res://scenes/dialogue/friend_hangout_selection.tscn")
-const DIALOGUE_BALLOON_SCENE: PackedScene = preload("res://scenes/dialogue/balloon/balloon.tscn")
+const FRIEND_HANGOUT_SCENE: PackedScene = preload("res://scenes/dialogue/friend_hangout.tscn")
 
 var current_day: int = 1
 
@@ -100,25 +100,28 @@ func _get_eligible_hangout_friends() -> Array[FriendData]:
 
 
 func _show_friend_selection(friends: Array[FriendData]) -> FriendData:
-	var selection := FRIEND_HANGOUT_SELECTION_SCENE.instantiate() as FriendHangoutSelection
+	var selection: CanvasLayer = FRIEND_HANGOUT_SELECTION_SCENE.instantiate()
 	get_tree().current_scene.add_child(selection)
-	selection.setup(friends)
+	selection.call("setup", friends)
 
-	var selected_friend: FriendData = await selection.selection_finished
+	var selected_friend: FriendData = await Signal(selection, "selection_finished")
 	selection.queue_free()
 
 	return selected_friend
 
 
 func _play_hangout(friend: FriendData) -> void:
-	var balloon := DIALOGUE_BALLOON_SCENE.instantiate() as DialogueBalloon
-	balloon.dialogue_resource = friend.hangout_dialogue
-	balloon.friend_character_data = friend
-	balloon.allow_skip = false
-	get_tree().root.add_child(balloon)
-	balloon.start()
+	var hangout: CanvasLayer = FRIEND_HANGOUT_SCENE.instantiate()
+	hangout.process_mode = Node.PROCESS_MODE_ALWAYS
+	hangout.call("setup", friend)
 
-	await balloon.tree_exited
+	get_tree().paused = true
+	get_tree().root.add_child(hangout)
+
+	await Signal(hangout, "hangout_finished")
+
+	hangout.queue_free()
+	get_tree().paused = false
 
 	friend.connection = mini(friend.connection + 50, 100)
 	Player.completed_hangouts.append(friend)
