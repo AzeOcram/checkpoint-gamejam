@@ -1,3 +1,4 @@
+
 extends Node
 class_name DaySystem
 
@@ -6,6 +7,7 @@ signal game_won # Optional signal for modular listeners
 
 
 const MINUTES_PER_DAY: float = 1.5
+const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
 
 var current_day: int = 1
 
@@ -32,10 +34,24 @@ func _process(_delta: float) -> void:
 		print("Day ", current_day, " - ", get_day_name())
 		
 		day_changed.emit(current_day, get_day_name())
+
+		await _show_end_of_classes()
 		
 		# Win Condition Check
 		if current_day == 10:
 			_handle_victory()
+
+
+func _show_end_of_classes() -> void:
+	Player.pause_time()
+
+	var end_of_classes := END_OF_CLASSES_SCENE.instantiate()
+	get_tree().current_scene.add_child(end_of_classes)
+
+	await end_of_classes.animation_finished
+
+	end_of_classes.queue_free()
+	Player.resume_time()
 
 
 func _handle_victory() -> void:
