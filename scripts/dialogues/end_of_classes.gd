@@ -1,3 +1,4 @@
+
 extends CanvasLayer
 
 signal animation_finished
@@ -7,6 +8,11 @@ signal animation_finished
 
 
 func _ready() -> void:
+	# Keep the original positions configured in the Inspector.
+	var digit3_start := digit3.position
+	var digit4_start := digit4.position
+
+	# Briefly display 3PM before rolling.
 	await get_tree().create_timer(0.6).timeout
 
 	var tween := create_tween()
@@ -14,8 +20,22 @@ func _ready() -> void:
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.set_ease(Tween.EASE_IN_OUT)
 
-	tween.tween_property(digit3, "position:y", -30.0, 0.7)
-	tween.tween_property(digit4, "position:y", 0.0, 0.7)
+	# Slide 3 upward and out of view.
+	tween.tween_property(
+		digit3,
+		"position",
+		digit3_start + Vector2(0, -30),
+		0.7
+	)
+
+	# Slide 4 upward into the original position of 3.
+	tween.tween_property(
+		digit4,
+		"position",
+		digit3_start,
+		0.7
+	)
 
 	await tween.finished
+
 	animation_finished.emit()

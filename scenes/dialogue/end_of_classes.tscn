@@ -15,27 +15,27 @@ grow_vertical = 2
 theme = ExtResource("1_om3lj")
 color = Color(0, 0, 0, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="Background" unique_id=763201825]
-layout_mode = 0
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=763201825]
 offset_right = 320.0
 offset_bottom = 180.0
+theme = ExtResource("1_om3lj")
 
-[node name="Content" type="VBoxContainer" parent="Background/CenterContainer" unique_id=939590143]
+[node name="Content" type="VBoxContainer" parent="CenterContainer" unique_id=939590143]
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Clock" type="HBoxContainer" parent="Background/CenterContainer/Content" unique_id=1819359643]
+[node name="Clock" type="HBoxContainer" parent="CenterContainer/Content" unique_id=1819359643]
 layout_mode = 2
 theme_override_constants/separation = 3
 alignment = 1
 
-[node name="Control" type="Control" parent="Background/CenterContainer/Content/Clock" unique_id=1119437741]
+[node name="DigitContainer" type="Control" parent="CenterContainer/Content/Clock" unique_id=1119437741]
 custom_minimum_size = Vector2(30, 30)
 clip_contents = true
 layout_mode = 2
 
-[node name="3" type="Label" parent="Background/CenterContainer/Content/Clock/Control" unique_id=910807582]
+[node name="Digit3" type="Label" parent="CenterContainer/Content/Clock/DigitContainer" unique_id=910807582]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 0
 offset_right = 30.0
@@ -43,7 +43,7 @@ offset_bottom = 30.0
 theme_override_font_sizes/font_size = 28
 text = "3"
 
-[node name="4" type="Label" parent="Background/CenterContainer/Content/Clock/Control" unique_id=996296471]
+[node name="Digit4" type="Label" parent="CenterContainer/Content/Clock/DigitContainer" unique_id=996296471]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 0
 offset_top = 30.0
@@ -52,12 +52,12 @@ offset_bottom = 60.0
 theme_override_font_sizes/font_size = 28
 text = "4"
 
-[node name="PM" type="Label" parent="Background/CenterContainer/Content/Clock" unique_id=1735382613]
+[node name="PM" type="Label" parent="CenterContainer/Content/Clock" unique_id=1735382613]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "PM"
 
-[node name="EndOfClasses Label" type="Label" parent="Background/CenterContainer/Content" unique_id=650967426]
+[node name="EndOfClasses Label" type="Label" parent="CenterContainer/Content" unique_id=650967426]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "END OF CLASSES"
