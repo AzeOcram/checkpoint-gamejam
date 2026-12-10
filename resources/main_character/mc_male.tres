@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MainCharacter" format=3 uid="uid://cx2wv261ckos4"]
+
+[ext_resource type="Texture2D" uid="uid://cm6rhm7sw5ii1" path="res://assets/ui/main_menu/Art/1_MALE MC.PNG" id="1_j1ipx"]
+[ext_resource type="Script" uid="uid://bt3v6inkuyytc" path="res://resources/main_character/mc_data.gd" id="1_x83ar"]
+
+[resource]
+script = ExtResource("1_x83ar")
+dialogue_portrait = ExtResource("1_j1ipx")
+dialogue_id = &"Male"
+metadata/_custom_type_script = "uid://bt3v6inkuyytc"

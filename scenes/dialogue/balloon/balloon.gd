@@ -1,3 +1,4 @@
+
 extends CanvasLayer
 ## A basic dialogue balloon for use with Dialogue Manager.
 
@@ -20,10 +21,10 @@ extends CanvasLayer
 ## The action to use to skip typing the dialogue
 @export var skip_action: StringName = &"ui_cancel"
 
-## The FriendData resources for the two characters.
+## The FriendData resources for the characters.
 @export_group("Characters")
-@export var left_character_data: FriendData
-@export var right_character_data: FriendData
+@export var left_character_data: MainCharacter
+@export var right_character_data: MainCharacter
 
 ## A sound player for voice lines (if they exist).
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
@@ -75,16 +76,14 @@ var mutation_cooldown: Timer = Timer.new()
 ## Indicator to show that player can progress dialogue.
 @onready var progress: Polygon2D = %Progress
 
-## The two character portraits.
-@onready var left_character: TextureRect = $LeftCharacter
-@onready var right_character: TextureRect = $RightCharacter
-@onready var dialogue_container: MarginContainer = $Balloon/MarginContainer
+## The character portrait.
+@onready var portrait: TextureRect = $Portrait
 
-const CHARACTER_SLOT_WIDTH: float = 120.0
-const CHARACTER_SLOT_HEIGHT: float = 180.0
-
-## The active transition between speakers.
+## The active portrait transition.
 var portrait_tween: Tween
+
+## The currently displayed character.
+var current_speaker: String = ""
 
 
 func _ready() -> void:
@@ -149,7 +148,8 @@ func apply_dialogue_line() -> void:
 
 	character_label.visible = not dialogue_line.character.is_empty()
 	character_label.text = tr(dialogue_line.character, "dialogue")
-	update_character_portraits()
+
+	update_character_portrait()
 
 	dialogue_label.hide()
 	dialogue_label.dialogue_line = dialogue_line
@@ -185,92 +185,65 @@ func apply_dialogue_line() -> void:
 		balloon.focus_mode = Control.FOCUS_ALL
 		balloon.grab_focus()
 
-## Update character portraits and dialogue layout based on the current speaker.
-func update_character_portraits() -> void:
-	# Prefer a dedicated dialogue portrait, but fall back to the existing character sprite.
-	left_character.texture = null
-	right_character.texture = null
 
-	if is_instance_valid(left_character_data):
-		left_character.texture = left_character_data.dialogue_portrait
-		if not is_instance_valid(left_character.texture):
-			left_character.texture = left_character_data.sprite
+## Get the character resource for the current speaker.
+func get_speaker_data(speaker: String) -> MainCharacter:
+	if is_instance_valid(left_character_data) and String(left_character_data.dialogue_id) == speaker:
+		return left_character_data
 
-	if is_instance_valid(right_character_data):
-		right_character.texture = right_character_data.dialogue_portrait
-		if not is_instance_valid(right_character.texture):
-			right_character.texture = right_character_data.sprite
+	if is_instance_valid(right_character_data) and String(right_character_data.dialogue_id) == speaker:
+		return right_character_data
 
-	# Position each available portrait against the bottom edge.
-	update_portrait_position(left_character, false)
-	update_portrait_position(right_character, true)
+	return null
 
+
+## Update the single character portrait based on the current speaker.
+func update_character_portrait() -> void:
 	var speaker: String = dialogue_line.character
+	var speaker_data: MainCharacter = get_speaker_data(speaker)
 
-	# Check which character is speaking.
-	var left_is_speaking: bool = is_instance_valid(left_character_data) and String(left_character_data.dialogue_id) == speaker
-	var right_is_speaking: bool = is_instance_valid(right_character_data) and String(right_character_data.dialogue_id) == speaker
+	if not is_instance_valid(speaker_data):
+		portrait.texture = null
+		portrait.visible = false
+		current_speaker = ""
+		return
 
-	# Keep assigned characters visible and leave empty slots hidden.
-	var left_slot_width: float = CHARACTER_SLOT_WIDTH if left_character.visible else 0.0
-	var right_slot_width: float = CHARACTER_SLOT_WIDTH if right_character.visible else 0.0
+	# Prefer a dedicated dialogue portrait, but fall back to the existing character sprite.
+	var new_texture: Texture2D = speaker_data.dialogue_portrait
+	if not is_instance_valid(new_texture):
+		new_texture = speaker_data.sprite
+
+	if not is_instance_valid(new_texture):
+		portrait.texture = null
+		portrait.visible = false
+		current_speaker = ""
+		return
+
+	# Do nothing if the same character is already displayed.
+	if current_speaker == speaker and portrait.texture == new_texture:
+		return
 
 	# Stop the previous transition before starting another one.
 	if is_instance_valid(portrait_tween):
 		portrait_tween.kill()
 
-	portrait_tween = create_tween().set_parallel(true)
-	portrait_tween.set_trans(Tween.TRANS_SINE)
-	portrait_tween.set_ease(Tween.EASE_IN_OUT)
-
-	# Place the dialogue area opposite the speaking character.
-	if left_is_speaking:
-		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		portrait_tween.tween_property(dialogue_container, "offset_left", left_slot_width, 0.3)
-		portrait_tween.tween_property(dialogue_container, "offset_right", 0.0, 0.3)
-	elif right_is_speaking:
-		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		portrait_tween.tween_property(dialogue_container, "offset_left", 0.0, 0.3)
-		portrait_tween.tween_property(dialogue_container, "offset_right", -right_slot_width, 0.3)
-	else:
-		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		portrait_tween.tween_property(dialogue_container, "offset_left", 0.0, 0.3)
-		portrait_tween.tween_property(dialogue_container, "offset_right", 0.0, 0.3)
-
-	# Dialogue text stays left-aligned for both speakers.
-	dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-
-	# Smoothly fade the speaking character in and the other character down.
-	portrait_tween.tween_property(left_character, "modulate:a", 1.0 if left_is_speaking else 0.4, 0.3)
-	portrait_tween.tween_property(right_character, "modulate:a", 1.0 if right_is_speaking else 0.4, 0.3)
-
-
-## Fit a portrait inside its slot while keeping its bottom edge flush with the screen.
-func update_portrait_position(portrait: TextureRect, is_right: bool) -> void:
-	if portrait.texture == null:
-		portrait.hide()
+	# If this is the first portrait, display it immediately.
+	if not portrait.visible or current_speaker.is_empty():
+		portrait.texture = new_texture
+		portrait.modulate.a = 1.0
+		portrait.visible = true
+		current_speaker = speaker
 		return
 
-	var texture_size: Vector2 = portrait.texture.get_size()
-	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
-		portrait.hide()
-		return
+	# Fade out, change the portrait, then fade back in.
+	portrait_tween = create_tween()
+	portrait_tween.tween_property(portrait, "modulate:a", 0.0, 0.15)
+	portrait_tween.tween_callback(func():
+		portrait.texture = new_texture
+		current_speaker = speaker
+	)
+	portrait_tween.tween_property(portrait, "modulate:a", 1.0, 0.15)
 
-	var scale_factor: float = minf(CHARACTER_SLOT_WIDTH / texture_size.x, CHARACTER_SLOT_HEIGHT / texture_size.y)
-	var portrait_size: Vector2 = texture_size * scale_factor
-
-	portrait.stretch_mode = TextureRect.STRETCH_SCALE
-	portrait.offset_top = -portrait_size.y
-	portrait.offset_bottom = 0.0
-
-	if is_right:
-		portrait.offset_left = -portrait_size.x
-		portrait.offset_right = 0.0
-	else:
-		portrait.offset_left = 0.0
-		portrait.offset_right = portrait_size.x
-
-	portrait.show()
 
 ## Go to the next line
 func next(next_id: String) -> void:
