@@ -29,6 +29,8 @@ var play_time: float = 0.0 # MINUTES
 var progress_score: float = 0.0
 var day_intro_played: bool = false
 var is_time_paused: bool = false
+var pending_hangout_friend: FriendData
+var resume_after_hangout: bool = false
 
 # Friends
 var recruited_friends: Array[FriendData] = []
@@ -112,8 +114,11 @@ func restart() -> void:
 	FRIEND_COLLECTION.reset_friends()
 	recruited_friends.clear()
 	completed_hangouts.clear()
+	pending_hangout_friend = null
+	resume_after_hangout = false
 	ending_title = ""
 	day_intro_played = false
+	is_time_paused = false
 	# Stats
 	energy_per_tap = 1
 	luck = 0.0
