@@ -70,6 +70,12 @@ func _start_next_qte() -> void:
 		get_tree().root.add_child(intro)
 		await intro.play(request["data"])
 
+	if qtes_blocked:
+		qte_instance.free()
+		active_qte = null
+		qte_queue.push_front(request)
+		return
+
 	if not is_instance_valid(qte_instance):
 		active_qte = null
 		call_deferred("_start_next_qte")
