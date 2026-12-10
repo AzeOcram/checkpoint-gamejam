@@ -1,4 +1,3 @@
-
 extends Node
 class_name EventQTESystem
 
@@ -99,6 +98,11 @@ func update_progress() -> void:
 # Queue a random event QTE.
 func spawn_random_qte() -> void:
 	print("spawn_random_qte() called")
+
+	if qte_queue_manager != null and qte_queue_manager.qtes_blocked:
+		print("Event QTE delayed: a transition is active.")
+		timer.start(1.0)
+		return
 
 	if event_qte_pending:
 		print("Event QTE request blocked: one is already pending.")

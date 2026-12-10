@@ -1,4 +1,3 @@
-
 extends Node
 class_name DaySystem
 
@@ -7,6 +6,7 @@ signal game_won # Optional signal for modular listeners
 
 
 const MINUTES_PER_DAY: float = 1.5
+const QTE_CUTOFF_MINUTES: float = 15.0 / 60.0
 const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
 
 var current_day: int = 1
@@ -15,6 +15,7 @@ var current_day: int = 1
 
 @onready var recruitment_system: Node = get_node("../RecruitmentSystem")
 @onready var qte_queue_manager: QTEQueueManager = get_node("../QTEQueueManager")
+@onready var bgm: AudioStreamPlayer2D = get_node("../../BGM")
 
 
 func _ready() -> void:
@@ -23,6 +24,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	var remaining_day_time := (current_day * MINUTES_PER_DAY) - Player.play_time
+
+	if remaining_day_time <= QTE_CUTOFF_MINUTES:
+		qte_queue_manager.set_qtes_blocked(true)
+
 	var new_day := get_day()
 
 	if new_day != current_day:
@@ -44,6 +50,15 @@ func _process(_delta: float) -> void:
 
 func _show_end_of_classes() -> void:
 	Player.pause_time()
+	qte_queue_manager.set_qtes_blocked(true)
+
+	while (
+		is_instance_valid(qte_queue_manager.active_qte)
+		or is_instance_valid(get_tree().root.find_child("QTEStartingScreen", true, false))
+	):
+		await get_tree().process_frame
+
+	bgm.stop()
 
 	var end_of_classes := END_OF_CLASSES_SCENE.instantiate()
 	get_tree().current_scene.add_child(end_of_classes)
@@ -51,6 +66,8 @@ func _show_end_of_classes() -> void:
 	await end_of_classes.animation_finished
 
 	end_of_classes.queue_free()
+	bgm.play()
+	qte_queue_manager.set_qtes_blocked(false)
 	Player.resume_time()
 
 
