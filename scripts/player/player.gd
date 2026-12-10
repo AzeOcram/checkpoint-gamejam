@@ -28,6 +28,7 @@ var social_battery_per_second: int = 1
 var play_time: float = 0.0 # MINUTES
 var progress_score: float = 0.0
 var day_intro_played: bool = false
+var is_time_paused: bool = false
 
 # Friends
 var recruited_friends: Array[FriendData] = []
@@ -36,8 +37,15 @@ var ending_title: String = ""
 
 # Main Functions
 func _process(delta: float) -> void:
-	play_time += delta / 60.0 # in minutes
+	if not is_time_paused:
+		play_time += delta / 60.0 # in minutes
 
+func pause_time() -> void:
+	is_time_paused = true
+
+
+func resume_time() -> void:
+	is_time_paused = false
 
 # HP Functions
 func take_damage(amount: int) -> void:

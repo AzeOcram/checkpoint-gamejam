@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://bnbv25wpy7l3m"]
+
+[ext_resource type="Theme" uid="uid://ci2awbvgnfkxm" path="res://resources/themes/main_theme.tres" id="1_om3lj"]
+
+[node name="EndOfClasses" type="CanvasLayer" unique_id=94407150]
+
+[node name="Background" type="ColorRect" parent="." unique_id=1977156159]
+offset_right = 320.0
+offset_bottom = 180.0
+theme = ExtResource("1_om3lj")
+color = Color(0, 0, 0, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="Background" unique_id=763201825]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 180.0
+
+[node name="Content" type="VBoxContainer" parent="Background/CenterContainer" unique_id=939590143]
+layout_mode = 2
+
+[node name="Clock" type="HBoxContainer" parent="Background/CenterContainer/Content" unique_id=1819359643]
+layout_mode = 2
+alignment = 1
+
+[node name="DigitContainer" type="Control" parent="Background/CenterContainer/Content/Clock" unique_id=21401072]
+layout_mode = 2
+
+[node name="Digit3" type="Label" parent="Background/CenterContainer/Content/Clock/DigitContainer" unique_id=1608155645]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "3"
+
+[node name="Digit4" type="Label" parent="Background/CenterContainer/Content/Clock/DigitContainer" unique_id=312505929]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "3"
+
+[node name="PM" type="Label" parent="Background/CenterContainer/Content/Clock" unique_id=1735382613]
+layout_mode = 2
+text = "PM"
+
+[node name="EndOfClasses Label" type="Label" parent="Background/CenterContainer/Content" unique_id=650967426]
+layout_mode = 2
+text = "END OF CLASSES"

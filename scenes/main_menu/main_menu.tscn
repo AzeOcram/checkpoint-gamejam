@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bkyiouepfm3r8"]
 
 [ext_resource type="Script" uid="uid://cmx240j35pu6x" path="res://scripts/main_menu/main_menu.gd" id="1_fsom3"]
-[ext_resource type="Texture2D" uid="uid://jgfjv7jes1v0" path="res://assets/ui/main_menu/Art/Bg blurred.PNG" id="2_0ebjn"]
 [ext_resource type="Texture2D" uid="uid://cm6rhm7sw5ii1" path="res://assets/ui/main_menu/Art/1_MALE MC.PNG" id="3_ob46e"]
 [ext_resource type="Texture2D" uid="uid://bh5rtvneqolyq" path="res://assets/ui/main_menu/Art/FEMALE MC.PNG" id="4_3ovsr"]
 [ext_resource type="FontFile" uid="uid://dsew2v2x71tuk" path="res://assets/fonts/PixelifySans-VariableFont_wght.ttf" id="4_uqeha"]
@@ -14,6 +13,9 @@
 [ext_resource type="Texture2D" uid="uid://qrknaf8b6eju" path="res://assets/ui/main_menu/Quit 2.PNG" id="12_rrgl4"]
 [ext_resource type="AudioStream" uid="uid://ccvsfsryxdo2e" path="res://assets/audio/Music/main_menu_bgm.ogg" id="13_rrgl4"]
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qel0l"]
+load_path = "res://.godot/imported/Bg blurred.PNG-aa543c1c33ffb51940253573cf54aa22.ctex"
+
 [node name="MainMenu" type="Control" unique_id=1657732778]
 layout_mode = 3
 anchors_preset = 0
@@ -22,7 +24,7 @@ script = ExtResource("1_fsom3")
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1885433685]
 position = Vector2(157, 86.99999)
 scale = Vector2(0.85, 0.85)
-texture = ExtResource("2_0ebjn")
+texture = SubResource("CompressedTexture2D_qel0l")
 
 [node name="Sprite2D2" type="Sprite2D" parent="." unique_id=930406149]
 position = Vector2(74.00001, 96)
