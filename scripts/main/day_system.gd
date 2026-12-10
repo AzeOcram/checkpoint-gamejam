@@ -111,16 +111,21 @@ func _show_friend_selection(friends: Array[FriendData]) -> FriendData:
 
 
 func _play_hangout(friend: FriendData) -> void:
+	var main_scene: Node = get_tree().current_scene
 	var hangout: CanvasLayer = FRIEND_HANGOUT_SCENE.instantiate()
 	hangout.process_mode = Node.PROCESS_MODE_ALWAYS
 	hangout.call("setup", friend)
 
+	main_scene.hide()
 	get_tree().paused = true
 	get_tree().root.add_child(hangout)
+	get_tree().current_scene = hangout
 
 	await Signal(hangout, "hangout_finished")
 
 	hangout.queue_free()
+	get_tree().current_scene = main_scene
+	main_scene.show()
 	get_tree().paused = false
 
 	friend.connection = mini(friend.connection + 50, 100)
