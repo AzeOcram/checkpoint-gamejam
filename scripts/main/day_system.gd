@@ -6,6 +6,7 @@ signal game_won # Optional signal for modular listeners
 
 
 const MINUTES_PER_DAY: float = 1.5
+const QTE_CUTOFF_MINUTES: float = 15.0 / 60.0
 const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
 
 var current_day: int = 1
@@ -23,6 +24,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	var remaining_day_time := (current_day * MINUTES_PER_DAY) - Player.play_time
+
+	if remaining_day_time <= QTE_CUTOFF_MINUTES:
+		qte_queue_manager.set_qtes_blocked(true)
+
 	var new_day := get_day()
 
 	if new_day != current_day:
