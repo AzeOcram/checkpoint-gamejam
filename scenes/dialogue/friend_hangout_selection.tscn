@@ -2,10 +2,22 @@
 
 [ext_resource type="Script" path="res://scripts/dialogues/friend_hangout_selection.gd" id="1_script"]
 [ext_resource type="Theme" path="res://resources/themes/main_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/Art/Bg blurred.PNG" id="3_background"]
 
 [node name="FriendHangoutSelection" type="CanvasLayer"]
 layer = 90
 script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_background")
+expand_mode = 1
+stretch_mode = 7
 
 [node name="Overlay" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -13,7 +25,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0, 0, 0, 0)
 mouse_filter = 0
 
 [node name="CenterContainer" type="CenterContainer" parent="Overlay"]
