@@ -32,6 +32,7 @@ var is_time_paused: bool = false
 
 # Friends
 var recruited_friends: Array[FriendData] = []
+var completed_hangouts: Array[FriendData] = []
 
 var ending_title: String = ""
 
@@ -110,6 +111,7 @@ func get_play_time() -> float:
 func restart() -> void:
 	FRIEND_COLLECTION.reset_friends()
 	recruited_friends.clear()
+	completed_hangouts.clear()
 	ending_title = ""
 	day_intro_played = false
 	# Stats

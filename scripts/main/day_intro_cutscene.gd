@@ -29,9 +29,22 @@ func _ready() -> void:
 	start_cutscene()
 
 
-func start_cutscene() -> void:
+func play_day_intro(day: int) -> void:
+	black_screen.visible = true
+	black_screen.add_to_group(&"blocks_tap")
+	camera.zoom = Vector2(3.0, 3.0)
+	black_screen.material.set_shader_parameter("radius", 0.0)
+	day_title.modulate.a = 1.0
+
+	await start_cutscene(day)
+
+
+func start_cutscene(day: int = 1) -> void:
 	# Show text
-	day_title.text = "FIRST DAY OF\nNEW SCHOOL"
+	if day == 1:
+		day_title.text = "FIRST DAY OF\nNEW SCHOOL"
+	else:
+		day_title.text = "DAY " + str(day) + "\nNEW SCHOOL"
 	day_title.modulate.a = 1.0
 	
 	await get_tree().create_timer(0.9).timeout
