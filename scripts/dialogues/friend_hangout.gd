@@ -1,20 +1,16 @@
 extends CanvasLayer
 
 
-signal hangout_finished
-
-
 const DIALOGUE_BALLOON_SCENE: PackedScene = preload("res://scenes/dialogue/balloon/balloon.tscn")
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 
 
 var friend_data: FriendData
 
 
-func setup(friend: FriendData) -> void:
-	friend_data = friend
-
-
 func _ready() -> void:
+	friend_data = Player.pending_hangout_friend
+
 	var balloon: CanvasLayer = DIALOGUE_BALLOON_SCENE.instantiate()
 	balloon.set("auto_start", false)
 	balloon.set("dialogue_resource", friend_data.get("hangout_dialogue"))
@@ -25,4 +21,8 @@ func _ready() -> void:
 	balloon.call_deferred("start")
 	await balloon.tree_exited
 
-	hangout_finished.emit()
+	friend_data.connection = mini(friend_data.connection + 50, 100)
+	Player.completed_hangouts.append(friend_data)
+	Player.pending_hangout_friend = null
+
+	get_tree().change_scene_to_packed(MAIN_SCENE)
