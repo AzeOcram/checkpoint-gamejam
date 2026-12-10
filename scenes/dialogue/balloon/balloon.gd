@@ -1,4 +1,5 @@
 extends CanvasLayer
+class_name DialogueBalloon
 ## A basic dialogue balloon for use with Dialogue Manager.
 
 

@@ -100,7 +100,7 @@ func _get_eligible_hangout_friends() -> Array[FriendData]:
 
 
 func _show_friend_selection(friends: Array[FriendData]) -> FriendData:
-	var selection := FRIEND_HANGOUT_SELECTION_SCENE.instantiate()
+	var selection := FRIEND_HANGOUT_SELECTION_SCENE.instantiate() as FriendHangoutSelection
 	get_tree().current_scene.add_child(selection)
 	selection.setup(friends)
 
@@ -111,7 +111,7 @@ func _show_friend_selection(friends: Array[FriendData]) -> FriendData:
 
 
 func _play_hangout(friend: FriendData) -> void:
-	var balloon := DIALOGUE_BALLOON_SCENE.instantiate()
+	var balloon := DIALOGUE_BALLOON_SCENE.instantiate() as DialogueBalloon
 	balloon.dialogue_resource = friend.hangout_dialogue
 	balloon.friend_character_data = friend
 	balloon.allow_skip = false
