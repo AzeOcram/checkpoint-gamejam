@@ -96,11 +96,18 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="FeedbackLabel" type="Label" parent="Overlay" unique_id=2141913998]
+z_index = 2
 layout_mode = 0
 offset_left = 120.0
 offset_top = 80.0
 offset_right = 200.0
 offset_bottom = 103.0
+
+[node name="ResultSprite" type="Sprite2D" parent="Overlay" unique_id=2016062181]
+unique_name_in_owner = true
+visible = false
+z_index = 1
+position = Vector2(160, 86)
 
 [node name="TrashContainer" type="Control" parent="." unique_id=1111987781]
 layout_mode = 1

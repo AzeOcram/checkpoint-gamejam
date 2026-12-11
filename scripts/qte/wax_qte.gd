@@ -52,6 +52,7 @@ func start(data: QTEData) -> void:
 	_update_timer()
 
 	feedback_label.visible = false
+	_reset_result_sprite()
 	cursor.visible = true
 
 	shader = canvas.material as ShaderMaterial
@@ -130,6 +131,7 @@ func _show_result(result: QTEData.Result) -> void:
 
 	set_process(false)
 	_play_result_sfx(result)
+	_show_result_sprite(result)
 
 	cursor.visible = false
 

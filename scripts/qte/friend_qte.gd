@@ -41,6 +41,7 @@ func start(data: QTEData) -> void:
 	feedback_showing = false
 
 	feedback_label.text = ""
+	_reset_result_sprite()
 
 	success_button.disabled = false
 	failure_button.disabled = false
@@ -98,6 +99,7 @@ func _show_feedback(result: QTEData.Result) -> void:
 	feedback_showing = true
 	set_process(false)
 	_play_result_sfx(result)
+	_show_result_sprite(result)
 
 	success_button.disabled = true
 	failure_button.disabled = true
@@ -116,3 +118,6 @@ func _show_feedback(result: QTEData.Result) -> void:
 	await get_tree().create_timer(2.0).timeout
 
 	_finish(result)
+	
+func _on_timeout() -> void:
+	_show_feedback(QTEData.Result.FAILURE)

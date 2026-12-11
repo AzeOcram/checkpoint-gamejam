@@ -78,6 +78,7 @@ grow_vertical = 2
 color = Color(0.9411765, 0.89411765, 0, 1)
 
 [node name="FeedbackLabel" type="Label" parent="." unique_id=2143703082]
+z_index = 2
 layout_mode = 0
 offset_left = 141.0
 offset_top = 125.0
@@ -117,3 +118,9 @@ text = "3.00"
 position = Vector2(172, 159)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("5_g3i7e")
+
+[node name="ResultSprite" type="Sprite2D" parent="." unique_id=1168692249]
+unique_name_in_owner = true
+visible = false
+z_index = 1
+position = Vector2(160, 85)

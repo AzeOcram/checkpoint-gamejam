@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://ch56sim8hcokk" path="res://scripts/qte/slice_qte.gd" id="1_rs3x7"]
 [ext_resource type="Texture2D" uid="uid://b5kmvnq60pkkm" path="res://assets/art/qte/Desk.PNG" id="3_fo4ag"]
 [ext_resource type="Texture2D" uid="uid://fl4jfmie4kcc" path="res://assets/art/qte/Yellow Pad (Horizontal)/1.PNG" id="4_fo4ag"]
+[ext_resource type="Texture2D" uid="uid://oogcb1gx570q" path="res://assets/art/qte/POP UPS_cropped/Success.PNG" id="4_qw0kx"]
 [ext_resource type="Texture2D" uid="uid://crbu0gbtfxtn0" path="res://assets/art/qte/Yellow Pad (Horizontal)/2.PNG" id="5_awi6s"]
 [ext_resource type="Texture2D" uid="uid://qv1p7rekqave" path="res://assets/art/qte/Yellow Pad (Horizontal)/3.PNG" id="6_c631j"]
 
@@ -59,12 +60,19 @@ text = "3.00"
 horizontal_alignment = 1
 
 [node name="FeedbackLabel" type="Label" parent="Overlay" unique_id=569565266]
+z_index = 2
 layout_mode = 0
 offset_left = 125.0
 offset_top = 152.0
 offset_right = 185.0
 offset_bottom = 175.0
 text = "SUCCESS"
+
+[node name="ResultSprite" type="Sprite2D" parent="Overlay" unique_id=1588667937]
+unique_name_in_owner = true
+z_index = 1
+position = Vector2(160, 85)
+texture = ExtResource("4_qw0kx")
 
 [node name="Paper" type="Node2D" parent="." unique_id=1383711183]
 position = Vector2(160, 90)

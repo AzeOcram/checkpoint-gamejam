@@ -76,6 +76,7 @@ placeholder_text = "Type here"
 alignment = 1
 
 [node name="FeedbackLabel" type="Label" parent="." unique_id=1465253850]
+z_index = 2
 layout_mode = 0
 offset_left = 112.0
 offset_top = 144.0
@@ -84,3 +85,9 @@ offset_bottom = 167.0
 theme_override_fonts/font = ExtResource("3_q3hws")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ResultSprite" type="Sprite2D" parent="." unique_id=280604872]
+unique_name_in_owner = true
+visible = false
+z_index = 1
+position = Vector2(160, 87)
