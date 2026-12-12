@@ -51,6 +51,7 @@ unique_name_in_owner = true
 visible = false
 z_index = 1
 position = Vector2(159.5, 86)
+scale = Vector2(0.4, 0.4)
 
 [node name="FeedbackLabel" type="Label" parent="Overlay" unique_id=831938590]
 z_index = 2
