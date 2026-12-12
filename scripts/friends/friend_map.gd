@@ -17,11 +17,11 @@ const ROW_SPACING := 16.0
 
 @export var friend_collection: FriendCollection
 
-@onready var stats_shop: Control = $"../../UI/StatsShop"
+@onready var stats_shop: Control = $"../../../UI/StatsShop"
 @onready var friend_info_panel: FriendInfoPanel = $FriendInfoPanel
-@onready var recruitment_system = $"../../Systems/RecruitmentSystem"
-@onready var social_battery_system = $"../../Systems/SocialBatterySystem"
-@onready var friend_qte_manager: FriendQTEManager = $"../../Systems/FriendQTEManager"
+@onready var recruitment_system = $"../../../Systems/RecruitmentSystem"
+@onready var social_battery_system = $"../../../Systems/SocialBatterySystem"
+@onready var friend_qte_manager: FriendQTEManager = $"../../../Systems/FriendQTEManager"
 
 var selected_friend: FriendMapNode = null
 var seats: Array[FriendMapNode] = []
