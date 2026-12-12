@@ -108,6 +108,7 @@ unique_name_in_owner = true
 visible = false
 z_index = 1
 position = Vector2(160, 86)
+scale = Vector2(0.4, 0.4)
 
 [node name="TrashContainer" type="Control" parent="." unique_id=1111987781]
 layout_mode = 1

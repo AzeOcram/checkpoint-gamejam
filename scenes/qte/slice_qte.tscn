@@ -72,6 +72,7 @@ text = "SUCCESS"
 unique_name_in_owner = true
 z_index = 1
 position = Vector2(160, 85)
+scale = Vector2(0.4, 0.4)
 texture = ExtResource("4_qw0kx")
 
 [node name="Paper" type="Node2D" parent="." unique_id=1383711183]

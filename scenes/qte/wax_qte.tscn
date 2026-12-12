@@ -145,4 +145,5 @@ texture = ExtResource("3_gj0r0")
 unique_name_in_owner = true
 z_index = 1
 position = Vector2(160, 86)
+scale = Vector2(0.4, 0.4)
 texture = ExtResource("6_3synv")

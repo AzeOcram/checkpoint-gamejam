@@ -124,3 +124,4 @@ unique_name_in_owner = true
 visible = false
 z_index = 1
 position = Vector2(160, 85)
+scale = Vector2(0.4, 0.4)
