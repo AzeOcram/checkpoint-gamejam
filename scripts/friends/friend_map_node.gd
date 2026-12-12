@@ -16,6 +16,7 @@ const ALERT_Z_INDEX := 90
 
 var data: FriendData
 var alert_label: Label
+var shadow: CharacterShadow
 
 
 func _ready() -> void:
@@ -28,6 +29,12 @@ func _ready() -> void:
 	alert_label.add_theme_constant_override(&"outline_size", 3)
 	alert_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	add_child(alert_label)
+
+	# First child, so it draws behind the character.
+	shadow = CharacterShadow.create(_get_shadow_info)
+	shadow.visible = false
+	add_child(shadow)
+	move_child(shadow, 0)
 
 
 func setup(friend_data: FriendData) -> void:
@@ -47,10 +54,25 @@ func update_appearance() -> void:
 	if data == null:
 		return
 
+	shadow.visible = data.unlocked
+
 	if data.unlocked:
 		texture_button.modulate = Color.WHITE
 	else:
 		texture_button.modulate = Color(0.35, 0.35, 0.35, 1.0)
+
+
+# The button keeps the texture's own size, so feet are in texture pixels.
+func _get_shadow_info() -> Array:
+	var texture := texture_button.texture_normal
+
+	if texture == null:
+		return [null, Vector2.ZERO, Vector2.ONE]
+
+	var used := texture.get_image().get_used_rect()
+	var fit := texture_button.size / texture.get_size()
+	var feet := Vector2(used.get_center().x, used.end.y) * fit
+	return [texture, texture_button.position + feet, fit]
 
 
 func show_alert(time_left: float) -> void:
