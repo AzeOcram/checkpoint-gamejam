@@ -15,19 +15,26 @@ const EARLY_MORNING_AMBIENT := Color(0.72, 0.76, 0.88)
 const MORNING_AMBIENT := Color(0.88, 0.86, 0.78)
 const NOON_AMBIENT := Color(1.0, 1.0, 0.96)
 const AFTERNOON_AMBIENT := Color(1.0, 0.94, 0.82)
-const HAPON_AMBIENT := Color(0.94, 0.78, 0.62)
+const HAPON_AMBIENT := Color(1.0, 0.88, 0.72)
 
 var ambient: CanvasModulate
+var current_day: int
 
 
 func _ready() -> void:
 	ambient = CanvasModulate.new()
 	ambient.name = "MapAmbient"
 	ambient.color = EARLY_MORNING_AMBIENT
+	current_day = floori(Player.play_time / MINUTES_PER_DAY)
 	add_child(ambient)
 
 
 func _process(delta: float) -> void:
+	var day: int = floori(Player.play_time / MINUTES_PER_DAY)
+	if day != current_day:
+		current_day = day
+		ambient.color = EARLY_MORNING_AMBIENT
+
 	var day_progress: float = fposmod(Player.play_time, MINUTES_PER_DAY) / MINUTES_PER_DAY
 	var blend: float = 1.0 - exp(-TRANSITION_SPEED * delta)
 
