@@ -40,6 +40,7 @@ func _ready() -> void:
 	_setup_cut_path()
 	paper_sprite_fail.visible = false
 	paper_sprite_success.visible = false
+	_reset_result_sprite()
 
 	if qte_data != null:
 		start(qte_data)
@@ -101,6 +102,7 @@ func start(data: QTEData) -> void:
 	current_y = PATH_TOP
 
 	feedback_label.visible = false
+	_reset_result_sprite()
 	cut_line.clear_points()
 
 	_apply_data()
@@ -224,6 +226,7 @@ func _finish(result: QTEData.Result) -> void:
 	is_cutting = false
 	set_process(false)
 	_play_result_sfx(result)
+	_show_result_sprite(result)
 	SFX.play(&"paper_rip")
 
 	if result == QTEData.Result.SUCCESS:

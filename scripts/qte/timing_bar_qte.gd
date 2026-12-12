@@ -111,6 +111,7 @@ func _show_feedback(result: QTEData.Result) -> void:
 	feedback_showing = true
 	set_process(false)
 	_play_result_sfx(result)
+	_show_result_sprite(result)
 	if result == QTEData.Result.SUCCESS:
 		SFX.play(&"swish")
 
@@ -222,3 +223,7 @@ func _shoot_stars() -> void:
 		)
 
 		tween.chain().tween_callback(star.queue_free)
+
+
+func _on_timeout() -> void:
+	_show_feedback(QTEData.Result.FAILURE)

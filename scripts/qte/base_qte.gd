@@ -14,6 +14,10 @@ var difficulty: QTEData.Difficulty = QTEData.Difficulty.HARD
 var time_remaining: float = 0.0
 var is_finished: bool = false
 
+const SUCCESS_POPUP_TEX: Texture2D = preload("res://assets/art/qte/POP UPS_cropped/Success.PNG")
+const FAILED_POPUP_TEX: Texture2D = preload("res://assets/art/qte/POP UPS_cropped/Failed.PNG")
+
+@onready var result_sprite: Sprite2D = get_node_or_null("%ResultSprite")
 
 func _init() -> void:
 	# Runs while the tree is paused; z above the friend info panel (z 100).
@@ -22,6 +26,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_reset_result_sprite()
 	if qte_data != null:
 		start(qte_data)
 
@@ -30,6 +35,7 @@ func start(data: QTEData) -> void:
 	qte_data = data
 	time_remaining = qte_data.duration
 	is_finished = false
+	_reset_result_sprite()
 
 	set_process(true)
 
@@ -79,3 +85,14 @@ func _finish(result: QTEData.Result) -> void:
 
 	finished.emit(result)
 	queue_free()
+	
+
+func _reset_result_sprite() -> void:
+	if result_sprite != null:
+		result_sprite.visible = false
+		result_sprite.texture = null
+
+func _show_result_sprite(result: QTEData.Result) -> void:
+	if result_sprite != null:
+		result_sprite.texture = SUCCESS_POPUP_TEX if result == QTEData.Result.SUCCESS else FAILED_POPUP_TEX
+		result_sprite.visible = true

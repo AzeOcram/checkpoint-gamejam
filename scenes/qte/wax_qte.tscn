@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dklunbm4m4ljs" path="res://assets/art/qte/Bunot.PNG" id="3_gj0r0"]
 [ext_resource type="Shader" uid="uid://cocrxlkfmb87f" path="res://scripts/qte/paint.gdshader" id="3_r4xb2"]
 [ext_resource type="Texture2D" uid="uid://ivdeidsjya1c" path="res://assets/art/tilemaps/clasroom.PNG" id="4_gj0r0"]
+[ext_resource type="Texture2D" uid="uid://oogcb1gx570q" path="res://assets/art/qte/POP UPS_cropped/Success.PNG" id="6_3synv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3cv7c"]
 texture = ExtResource("4_gj0r0")
@@ -124,6 +125,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="FeedbackLabel" type="Label" parent="." unique_id=135366475]
+z_index = 2
 layout_mode = 0
 offset_left = 114.0
 offset_top = 81.0
@@ -138,3 +140,9 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 texture = ExtResource("3_gj0r0")
+
+[node name="ResultSprite" type="Sprite2D" parent="." unique_id=817671177]
+unique_name_in_owner = true
+z_index = 1
+position = Vector2(160, 86)
+texture = ExtResource("6_3synv")
