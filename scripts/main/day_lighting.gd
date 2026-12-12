@@ -45,42 +45,74 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var day_progress: float = fposmod(Player.play_time, MINUTES_PER_DAY) / MINUTES_PER_DAY
-	var lighting: Array = _get_lighting(day_progress)
 	var blend: float = 1.0 - exp(-TRANSITION_SPEED * delta)
 
-	ambient.color = ambient.color.lerp(lighting[0], blend)
-	sunlight.color = sunlight.color.lerp(lighting[1], blend)
-	sunlight.energy = lerpf(sunlight.energy, lighting[2], blend)
+	ambient.color = ambient.color.lerp(_get_ambient_color(day_progress), blend)
+	sunlight.color = sunlight.color.lerp(_get_sunlight_color(day_progress), blend)
+	sunlight.energy = lerpf(sunlight.energy, _get_sunlight_energy(day_progress), blend)
 
 
-func _get_lighting(progress: float) -> Array:
+func _get_ambient_color(progress: float) -> Color:
 	if progress < AFTERNOON_START:
-		var blend := _smooth_progress(0.0, AFTERNOON_START, progress)
-		return [
-			MORNING_AMBIENT.lerp(AFTERNOON_AMBIENT, blend),
-			MORNING_LIGHT.lerp(AFTERNOON_LIGHT, blend),
-			lerpf(MORNING_ENERGY, AFTERNOON_ENERGY, blend)
-		]
+		return MORNING_AMBIENT.lerp(
+			AFTERNOON_AMBIENT,
+			_get_phase_blend(0.0, AFTERNOON_START, progress)
+		)
 
 	if progress < EVENING_START:
-		var blend := _smooth_progress(AFTERNOON_START, EVENING_START, progress)
-		return [
-			AFTERNOON_AMBIENT.lerp(EVENING_AMBIENT, blend),
-			AFTERNOON_LIGHT.lerp(EVENING_LIGHT, blend),
-			lerpf(AFTERNOON_ENERGY, EVENING_ENERGY, blend)
-		]
+		return AFTERNOON_AMBIENT.lerp(
+			EVENING_AMBIENT,
+			_get_phase_blend(AFTERNOON_START, EVENING_START, progress)
+		)
 
-	# Ease back toward morning near the end of the day so the next day
-	# starts without an abrupt lighting change.
-	var blend := _smooth_progress(EVENING_START, 1.0, progress)
-	return [
-		EVENING_AMBIENT.lerp(MORNING_AMBIENT, blend),
-		EVENING_LIGHT.lerp(MORNING_LIGHT, blend),
-		lerpf(EVENING_ENERGY, MORNING_ENERGY, blend)
-	]
+	return EVENING_AMBIENT.lerp(
+		MORNING_AMBIENT,
+		_get_phase_blend(EVENING_START, 1.0, progress)
+	)
 
 
-func _smooth_progress(start: float, finish: float, value: float) -> float:
+func _get_sunlight_color(progress: float) -> Color:
+	if progress < AFTERNOON_START:
+		return MORNING_LIGHT.lerp(
+			AFTERNOON_LIGHT,
+			_get_phase_blend(0.0, AFTERNOON_START, progress)
+		)
+
+	if progress < EVENING_START:
+		return AFTERNOON_LIGHT.lerp(
+			EVENING_LIGHT,
+			_get_phase_blend(AFTERNOON_START, EVENING_START, progress)
+		)
+
+	return EVENING_LIGHT.lerp(
+		MORNING_LIGHT,
+		_get_phase_blend(EVENING_START, 1.0, progress)
+	)
+
+
+func _get_sunlight_energy(progress: float) -> float:
+	if progress < AFTERNOON_START:
+		return lerpf(
+			MORNING_ENERGY,
+			AFTERNOON_ENERGY,
+			_get_phase_blend(0.0, AFTERNOON_START, progress)
+		)
+
+	if progress < EVENING_START:
+		return lerpf(
+			AFTERNOON_ENERGY,
+			EVENING_ENERGY,
+			_get_phase_blend(AFTERNOON_START, EVENING_START, progress)
+		)
+
+	return lerpf(
+		EVENING_ENERGY,
+		MORNING_ENERGY,
+		_get_phase_blend(EVENING_START, 1.0, progress)
+	)
+
+
+func _get_phase_blend(start: float, finish: float, value: float) -> float:
 	var progress := clampf((value - start) / (finish - start), 0.0, 1.0)
 	return progress * progress * (3.0 - 2.0 * progress)
 
