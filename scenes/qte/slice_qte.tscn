@@ -71,7 +71,7 @@ text = "SUCCESS"
 [node name="ResultSprite" type="Sprite2D" parent="Overlay" unique_id=1588667937]
 unique_name_in_owner = true
 z_index = 1
-position = Vector2(160, 85)
+position = Vector2(156, 115)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("4_qw0kx")
 

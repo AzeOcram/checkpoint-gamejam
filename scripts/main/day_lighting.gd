@@ -34,7 +34,6 @@ func _ready() -> void:
 
 	sunlight = DirectionalLight2D.new()
 	sunlight.name = "Sunlight"
-	sunlight.texture = _create_light_texture()
 	sunlight.color = MORNING_LIGHT
 	sunlight.energy = MORNING_ENERGY
 	sunlight.height = 100.0
