@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="3_1j1j0"]
 [ext_resource type="Resource" uid="uid://cx2wv261ckos4" path="res://resources/main_character/mc_male.tres" id="3_s23ni"]
 [ext_resource type="Resource" uid="uid://bkoij1xddhui8" path="res://resources/main_character/mc_female.tres" id="4_bygya"]
-[ext_resource type="Texture2D" uid="uid://cm6rhm7sw5ii1" path="res://assets/ui/main_menu/Art/1_MALE MC.PNG" id="5_crrea"]
+[ext_resource type="Texture2D" uid="uid://b85s0poxjtnfl" path="res://assets/art/2d_characters/Untitled413_20261213165418.png" id="5_crrea"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_235ry"]
 content_margin_left = 6.0
@@ -126,10 +126,12 @@ right_character_data = ExtResource("4_bygya")
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -180.0
-offset_right = 320.0
-offset_bottom = -1.0
+offset_left = 44.0
+offset_top = -175.0
+offset_right = 364.0
+offset_bottom = 4.0
 grow_vertical = 0
+scale = Vector2(0.7, 0.7)
 texture = ExtResource("5_crrea")
 expand_mode = 1
 stretch_mode = 5

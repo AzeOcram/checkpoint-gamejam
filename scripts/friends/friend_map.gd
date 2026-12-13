@@ -63,7 +63,11 @@ func spawn_friends() -> void:
 		push_error("FriendCollection is not assigned to FriendMap!")
 		return
 
-	for friend_data in friend_collection.friends:
+	# Back rows first, so front rows draw and take clicks on top.
+	var ordered := friend_collection.friends.duplicate()
+	ordered.sort_custom(func(a, b): return a.map_position_index < b.map_position_index)
+
+	for friend_data in ordered:
 		var friend_map_node := FRIEND_MAP_SCENE.instantiate() as FriendMapNode
 
 		add_child(friend_map_node)

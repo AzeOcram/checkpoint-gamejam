@@ -45,6 +45,10 @@ func setup(friend_data: FriendData) -> void:
 
 	texture_button.texture_normal = data.sprite
 	texture_button.size = data.sprite.get_size()
+	# Only visible pixels are clickable.
+	var mask := BitMap.new()
+	mask.create_from_image_alpha(data.sprite.get_image())
+	texture_button.texture_click_mask = mask
 
 	update_appearance()
 	start_animation()
