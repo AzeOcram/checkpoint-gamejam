@@ -6,6 +6,8 @@ extends Control
 
 
 func _ready() -> void:
+	MenuMusic.play_menu_music()
+
 	if male_button:
 		male_button.pressed.connect(_on_male_selected)
 	if female_button:

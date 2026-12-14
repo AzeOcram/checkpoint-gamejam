@@ -11,7 +11,6 @@
 [ext_resource type="Texture2D" uid="uid://c612q0gcy74sm" path="res://assets/ui/main_menu/Quit 1.PNG" id="9_thkx5"]
 [ext_resource type="Texture2D" uid="uid://dvxxf0vjos5gc" path="res://assets/ui/main_menu/Credits 2.PNG" id="10_qel0l"]
 [ext_resource type="Texture2D" uid="uid://qrknaf8b6eju" path="res://assets/ui/main_menu/Quit 2.PNG" id="12_rrgl4"]
-[ext_resource type="AudioStream" uid="uid://ccvsfsryxdo2e" path="res://assets/audio/Music/main_menu_bgm.ogg" id="13_rrgl4"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qel0l"]
 load_path = "res://.godot/imported/Bg blurred.PNG-aa543c1c33ffb51940253573cf54aa22.ctex"
@@ -78,11 +77,6 @@ layout_mode = 2
 texture_normal = ExtResource("9_thkx5")
 texture_hover = ExtResource("12_rrgl4")
 stretch_mode = 5
-
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=4275637]
-stream = ExtResource("13_rrgl4")
-autoplay = true
-parameters/looping = true
 
 [connection signal="pressed" from="VBoxContainer/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="VBoxContainer/Credits" to="." method="_on_credits_pressed"]

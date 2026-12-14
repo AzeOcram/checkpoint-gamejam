@@ -1,6 +1,6 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
-; since the parameters that go here are not all obvious.
+; since the parameters here are not all obvious.
 ;
 ; Format:
 ;   [section] ; section goes between []
@@ -19,6 +19,7 @@ config/icon="uid://p5hv27jfmfap"
 
 Player="*res://scripts/player/player.gd"
 SFX="*res://scripts/main/sfx.gd"
+MenuMusic="*res://scripts/main_menu/menu_music.gd"
 DialogueManager="*uid://c3rodes2l3gxb"
 
 [dialogue_manager]

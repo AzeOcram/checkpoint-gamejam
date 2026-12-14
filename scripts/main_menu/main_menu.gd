@@ -6,6 +6,8 @@ extends Control
 
 
 func _ready() -> void:
+	MenuMusic.play_menu_music()
+
 	if randf() < 0.5:
 		sprite_2d_2.modulate.a = 1.0
 		sprite_2d_3.modulate.a = 0.0
