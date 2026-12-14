@@ -31,6 +31,7 @@ var cutscene_finished := false
 
 
 func _ready() -> void:
+	MenuMusic.stop_menu_music()
 	image.modulate.a = 0.0
 	skip_button.pressed.connect(_on_skip_pressed)
 	play_cutscene()
