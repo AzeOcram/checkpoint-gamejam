@@ -16,7 +16,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 | 3 | Regression tests first | ✅ Done |
 | 4 | Resource ownership | ✅ Done |
 | 5 | Clarify Player's responsibility | ✅ Done |
-| 6 | QTE lifecycle (minimal) | ⏳ Not started |
+| 6 | QTE lifecycle (minimal) | ✅ Done |
 | 7 | Data ownership, naming and typing | ⏳ Not started |
 | 8 | Verify, review and PR | ⏳ Not started |
 
@@ -143,12 +143,16 @@ Result: all 9 runnable tests pass, including `test_game_over`, which checks that
 
 Skills: `pstack:principle-foundational-thinking`, `pstack:principle-model-the-domain`, `mattpocock-skills:codebase-design`, `pstack:blast-radius`
 
-## 6. ⏳ QTE lifecycle (minimal)
+## 6. ✅ QTE lifecycle (minimal)
 
-- [ ] `slice_qte.gd`: drop duplicated `_process`/`_ready`, use `BaseQTE._process` and `_update_qte`
-- [ ] Override `_on_timeout` so the label still shows `0.0` before the failure
-- [ ] Keep Slice's own `_finish` (sound, sprites, 2s delay), add a one-line comment on why
-- [ ] Confirm `FriendQTE` / `FriendRecruitmentQTE` split is already right (expected: no change)
+- [x] `slice_qte.gd`: dropped the copied `_process`; the per-frame cut check is now `_update_qte` and `BaseQTE._process` runs the timer (finding 13)
+- [x] `_on_timeout` override refreshes the timer label first, so it still shows `0.0` before the failure
+- [x] `start()` calls `super.start()` and then sets its own difficulty-based time; `_ready()` calls `super._ready()`
+- [x] Kept Slice's own `_finish` (sound, sprites, 2s delay) with a one-line comment on why it cannot use `BaseQTE._finish`
+- [x] `FriendQTE` / `FriendRecruitmentQTE` split checked: `FriendRecruitmentQTE` only sets the recruitment question and labels, then calls `super.start()`. No change needed
+- [x] 📝 Not changed (you chose minimal): `WaxQTE._process` (its timeout scores the paint coverage, so it differs on purpose) and `FriendQTE.start()` (does not call `super.start()`). Both could move onto `_on_timeout` / `super.start()` in a later pass
+
+Result: all 9 runnable tests pass, including all four paths of `test_qte_lifecycle` (timeout, good cut, too fast, too slow). One invisible difference: if a cut runs too long in the same frame the QTE times out, the timer label now shows `0.0` instead of its last value.
 
 Skills: `pstack:principle-subtract-before-you-add`, `pstack:principle-redesign-from-first-principles`, `mattpocock-skills:codebase-design`
 
