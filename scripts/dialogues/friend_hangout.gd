@@ -34,7 +34,7 @@ func _ready() -> void:
 	await balloon.tree_exited
 
 	if not Player.completed_hangouts.has(friend_data):
-		friend_data.connection = mini(friend_data.connection + 50, 100)
+		friend_data.connection = mini(friend_data.connection + 50, FriendData.MAX_STAT)
 		Player.completed_hangouts.append(friend_data)
 
 	Player.pending_hangout_friend = null
