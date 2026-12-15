@@ -46,6 +46,9 @@ const MAX_SKIP_CHANCE := 0.5
 const MAX_SHOP_LUCK: float = 0.25
 const LUCK_UPGRADE_AMOUNT: float = 0.025
 
+# Luck lives in two places, do not mix them up:
+# - shop_luck: only what the shop sold (0 to MAX_SHOP_LUCK). get_value("luck") and the level come from it.
+# - Player.luck: total Luck, shop upgrades plus friend rewards. Skips and the UI read this one.
 var shop_luck: float = 0.0
 var energy_system
 
