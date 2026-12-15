@@ -14,7 +14,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 | 1 | Setup and baseline | ✅ Done |
 | 2 | Audit (read-only) | ✅ Done |
 | 3 | Regression tests first | ✅ Done |
-| 4 | Resource ownership | ⏳ Not started |
+| 4 | Resource ownership | ✅ Done |
 | 5 | Clarify Player's responsibility | ⏳ Not started |
 | 6 | QTE lifecycle (minimal) | ⏳ Not started |
 | 7 | Data ownership, naming and typing | ⏳ Not started |
@@ -102,7 +102,7 @@ Skills: `ponytail:ponytail-audit`, `pstack:how`, `pstack:blast-radius`, `pstack:
 
 | Test | Result | Meaning |
 |------|--------|---------|
-| `test_resource_ownership` | 🔴 3 fail | Expected red: Energy label after `add()`, label and `energy_changed` after event reward. Goes green in stage 4 |
+| `test_resource_ownership` | ✅ pass | Was 🔴 3 failing before stage 4 (Energy label after `add()`, label and `energy_changed` after event reward) |
 | `test_game_over` | ✅ pass | Characterization, guards stage 5 |
 | `test_qte_lifecycle` | ✅ pass | Characterization, guards stage 6 |
 | `test_stats_system` | ✅ pass | Fixed; shop cap checks left out until finding 21 is decided |
@@ -116,13 +116,19 @@ Headless runs work after the editor re-imported the Dialogue Manager assets. Alw
 
 Skills: `mattpocock-skills:tdd`, `pstack:tdd`, `pstack:principle-test-behavior-not-implementation`
 
-## 4. ⏳ Resource ownership
+## 4. ✅ Resource ownership
 
-- [ ] `energy_system.gd`: `add()` calls `update_energy_ui()`, drop the duplicate refresh in `_on_tapped`
-- [ ] `event_qte_system.gd`: reward through `EnergySystem.add(int(reward))`
-- [ ] `player.gd`: `upgrade_luck()` emits `luck_changed`, remove the external emit in `stats_system.gd` (no double emit)
-- [ ] `friend_qte_manager.gd`: Luck reward via `Player.upgrade_luck()`, no hardcoded `0.9`
-- [ ] 📝 Crisis `Player.hp` write stays, with a short comment and a PR note
+- [x] `energy_system.gd`: `add()` calls `update_energy_ui()`, dropped the duplicate refresh in `_on_tapped` (findings 2)
+- [x] `event_qte_system.gd`: reward through `EnergySystem.add(int(reward))` (finding 1)
+- [x] `player.gd`: `upgrade_luck()` emits `luck_changed`; removed the external emit in `stats_system.gd` (finding 9)
+- [x] `friend_qte_manager.gd`: Luck reward via `Player.upgrade_luck()`, no hardcoded `0.9`; `luck_bonus_claimed` is still set before the signal fires
+- [x] 📝 Crisis `Player.hp` write stays, with a comment pointing at `tests/test_game_over.gd` (finding 5)
+
+Result: `test_resource_ownership` went from 🔴 3 failing to ✅. `test_game_over`, `test_qte_lifecycle`, `test_stats_system`, `test_luck_skip`, `test_friend_qte_timing`, `test_difficulty`, `test_shortcuts`, `test_sfx` all still pass.
+
+Behavior change to mention in the PR: the Energy label now updates right after an event reward (it used to stay stale until the next tap). The amount paid is unchanged.
+
+Note: the Godot MCP is disconnected because the restored `project.godot` does not enable the MCP plugin. Headless tests still compile every touched script.
 
 Skills: `pstack:principle-boundary-discipline`, `pstack:principle-fix-root-causes`, `pstack:principle-migrate-callers-then-delete-legacy-apis`, `pstack:principle-laziness-protocol`, `ponytail:ponytail`
 
