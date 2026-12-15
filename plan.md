@@ -17,7 +17,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 | 4 | Resource ownership | ✅ Done |
 | 5 | Clarify Player's responsibility | ✅ Done |
 | 6 | QTE lifecycle (minimal) | ✅ Done |
-| 7 | Data ownership, naming and typing | ⏳ Not started |
+| 7 | Data ownership, naming and typing | ✅ Done (safe items only) |
 | 8 | Verify, review and PR | ⏳ Not started |
 
 ## ✅ Decisions made
@@ -156,12 +156,24 @@ Result: all 9 runnable tests pass, including all four paths of `test_qte_lifecyc
 
 Skills: `pstack:principle-subtract-before-you-add`, `pstack:principle-redesign-from-first-principles`, `mattpocock-skills:codebase-design`
 
-## 7. ⏳ Data ownership, naming and typing
+## 7. ✅ Data ownership, naming and typing (safe items only)
 
-- [ ] Comment in `stats_system.gd`: `shop_luck` vs `Player.luck` vs `get_value("luck")`
-- [ ] Safe type annotations (e.g. `energy_system: EnergySystem`)
-- [ ] Name only magic numbers that are duplicated
-- [ ] 📝 File/class name mismatches (`friend.gd` / `FriendNode`, `num_formatter.gd` / `NumberFormatter`, `slice_qte.gd` / `SlicePaperQTE`), `print` diagnostics, and `get_luck_chance` vs `roll_luck_skip` stay as audit recommendations
+Done (all behavior-preserving, all tests green):
+- [x] `tests/test_recruitment_restore.gd`: new, covers restored and newly recruited friends, green before and after the refactor
+- [x] Finding 3: `trash_qte.gd` preload path `Trash 2.png` → `Trash 2.PNG` (the file name in git)
+- [x] Finding 14: `recruitment_system.gd` has one `_spawn_friend_node()` used by `_complete_recruitment` and `_restore_recruited_friends`
+- [x] Finding 15: `FriendData.MAX_STAT` replaces the repeated `100` in `friend_qte_manager.gd` and `friend_hangout.gd`; `DaySystem.LAST_DAY` replaces the repeated `10`
+- [x] Finding 8 (comment half): `stats_system.gd` now says what `shop_luck` and `Player.luck` each hold
+
+Left alone, with the reason:
+- [ ] ❓ Finding 6 (hangout skips the Luck reward), 7 (Retry keeps lowered friend timers), 21 (Luck cap float rounding): they change gameplay and need your decision
+- [ ] ❓ Finding 8 (delete dead `get_luck_chance` / `LUCK_CHANCE_PER_POINT`), 19 (junk `.tmp` and `.patch` files tracked in git), 22 (four tests already failing on `origin/main`): need your decision
+- [ ] 📝 Finding 16 (types): the systems have no `class_name` (`EnergySystem`, `StatsSystem`, `RecruitmentSystem`), so typed references need new global names; deferred
+- [ ] 📝 Finding 17 (file/class names: `friend.gd` / `FriendNode`, `num_formatter.gd` / `NumberFormatter`, `slice_qte.gd` / `SlicePaperQTE`): renaming touches scenes and `.tres` files
+- [ ] 📝 Finding 18 (~75 `print` calls, one rude comment in `social_battery_system.gd`): kept, other developers may rely on them
+- [ ] 📝 Finding 20 (endings hardcode `"Bully Guy"`, `"Bully Girl"`, `25`): belongs in data, but it is a design change
+
+Result: all 10 runnable tests pass.
 
 Skills: `pstack:principle-type-system-discipline`, `mattpocock-skills:domain-modeling`, `pstack:technical-writing`, `pstack:deslop`, `pstack:no-comments`
 
