@@ -6,6 +6,7 @@ signal game_won # Optional signal for modular listeners
 
 
 const MINUTES_PER_DAY: float = 1.5
+const LAST_DAY: int = 10
 const QTE_CUTOFF_MINUTES: float = 15.0 / 60.0
 const END_OF_CLASSES_SCENE: PackedScene = preload("res://scenes/dialogue/end_of_classes.tscn")
 const FRIEND_HANGOUT_SELECTION_SCENE: PackedScene = preload("res://scenes/dialogue/friend_hangout_selection.tscn")
@@ -50,7 +51,7 @@ func _process(_delta: float) -> void:
 		await _show_end_of_classes()
 		
 		# Win Condition Check
-		if current_day == 10:
+		if current_day == LAST_DAY:
 			_handle_victory()
 
 
@@ -73,7 +74,7 @@ func _show_end_of_classes() -> void:
 
 	end_of_classes.queue_free()
 
-	if current_day < 10:
+	if current_day < LAST_DAY:
 		Player.pending_hangout_friend = null
 		Player.resume_after_day_transition = true
 		get_tree().change_scene_to_packed(FRIEND_HANGOUT_SELECTION_SCENE)
