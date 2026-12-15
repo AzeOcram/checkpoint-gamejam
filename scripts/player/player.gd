@@ -57,12 +57,6 @@ func take_damage(amount: int) -> void:
 
 	if hp == 0:
 		game_over.emit()
-		_handle_game_over()
-
-
-func _handle_game_over() -> void:
-	print("GAME OVER - Player ran out of HP!")
-	get_tree().change_scene_to_file("res://scenes/main/game_over.tscn")
 
 
 func heal(amount: int) -> void:
