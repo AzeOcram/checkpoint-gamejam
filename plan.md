@@ -18,7 +18,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 | 5 | Clarify Player's responsibility | ✅ Done |
 | 6 | QTE lifecycle (minimal) | ✅ Done |
 | 7 | Data ownership, naming and typing | ✅ Done (safe items only) |
-| 8 | Verify, review and PR | ⏳ Not started |
+| 8 | Verify, review and PR | 🔄 Verified and reviewed; PR drafted, not pushed |
 
 ## ✅ Decisions made
 
@@ -177,11 +177,14 @@ Result: all 10 runnable tests pass.
 
 Skills: `pstack:principle-type-system-discipline`, `mattpocock-skills:domain-modeling`, `pstack:technical-writing`, `pstack:deslop`, `pstack:no-comments`
 
-## 8. ⏳ Verify, review and PR
+## 8. 🔄 Verify, review and PR
 
-- [ ] Run all tests, `validate_scripts`, `get_errors`
-- [ ] Manual loop via Godot MCP: tap/Energy, upgrades, Social Battery, friend select/recruit, friend + event QTEs (incl. Luck skip), pause/resume, game over and win
-- [ ] `code-review`, `simplify`, `pstack:thermos`, fix real findings
-- [ ] PR with audit list, behavior notes, documented-only items (no push without approval)
+- [x] Full suite run: 11 pass; the same 4 tests that failed on `origin/main` still fail identically (finding 22). Added `tests/test_gameplay_smoke.gd` (tap, upgrade, Social Battery, recruit, friend QTE, queued QTE, endings)
+- [ ] ⚠️ Manual playthrough in the editor: not done. The Godot MCP is off (the restored `project.godot` does not enable its plugin), so `validate_scripts`/`get_errors` could not run either. Headless tests compiled every touched script. To do by hand: tapping/Energy, upgrades, Social Battery, friend select/recruit, friend and event QTEs (incl. Luck skip), pause/resume, game over and win
+- [x] `code-review` (medium): 7 findings, none caused by this branch. 1 nit fixed (stale "100" text), the rest are pre-existing bugs or notes already listed above
+- [ ] `simplify` and `pstack:thermos` not run (thermos starts subagents, which were not requested)
+- [x] PR description drafted in `pr-description.md` (not committed; delete after the PR is opened)
+- [ ] ⏳ Push and open the PR: waiting for your approval
+- [ ] Decide whether `plan.md` stays in the PR or is dropped before pushing
 
 Skills: `pstack:principle-prove-it-works`, `code-review`, `simplify`, `pstack:thermos`, `pstack:make-pr-easy-to-review`, `mattpocock-skills:pr`
