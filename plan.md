@@ -12,7 +12,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 | # | Stage | Status |
 |---|-------|--------|
 | 1 | Setup and baseline | ✅ Done |
-| 2 | Audit (read-only) | ⏳ Not started |
+| 2 | Audit (read-only) | ✅ Done |
 | 3 | Regression tests first | ⏳ Not started |
 | 4 | Resource ownership | ⏳ Not started |
 | 5 | Clarify Player's responsibility | ⏳ Not started |
@@ -42,13 +42,44 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 
 Skills: `run`, `pstack:principle-prove-it-works`, `pstack:principle-sequence-verifiable-units`
 
-## 2. ⏳ Audit (read-only)
+## 2. ✅ Audit (read-only)
 
-- [ ] Re-read the touched files on the new base (they changed since the first read)
-- [ ] Sweep `scripts/`, `scenes/`, `resources/`, `tests/`
-- [ ] Group findings: correctness risk, maintainability, duplication, naming/style
-- [ ] Mark each: safe refactor / needs approval / document only
-- [ ] Blast-radius check on `Player.*`, signals, node paths
+- [x] Re-read the touched files on the new base (they changed since the first read)
+- [x] Sweep `scripts/`, `scenes/`, `resources/`, `tests/`
+- [x] Group findings: correctness risk, maintainability, duplication, naming/style
+- [x] Mark each: safe refactor / needs approval / document only
+- [x] Blast-radius check on `Player.*`, signals, node paths
+
+Result: 20 findings, listed below. No code changed in this stage.
+
+### 🔎 Audit findings
+
+Class: 🛠️ safe refactor (in scope) · ❓ needs your approval (behavior change) · 📝 document only
+
+| # | Impact | Finding | Where | Class | Stage |
+|---|--------|---------|-------|-------|-------|
+| 1 | 🔴 correctness | Event-QTE reward writes `Player.energy` directly: no `energy_changed`, so the Energy label and Stats Shop stay stale | `event_qte_system.gd:162` | 🛠️ | 4 |
+| 2 | 🔴 correctness | `EnergySystem.add()` never refreshes the label (`spend()` and Social Battery `add()` do) | `energy_system.gd:26` | 🛠️ | 4 |
+| 3 | 🔴 correctness | Preload path `Trash 2.png` but the file is `Trash 2.PNG`: loads on macOS, breaks on case-sensitive systems (Linux/CI export) | `trash_qte.gd:15` | 🛠️ | 7 |
+| 4 | 🔴 correctness | `test_stats_system.gd` is out of date: expects `Player.luck == 10` and `roll_luck_skip(0.24)`, but Luck is now a fraction and the method takes no argument. Likely failing on `main` already (to confirm) | `tests/test_stats_system.gd:56,64-67` | 🛠️ | 3 |
+| 5 | 🟠 risk | Friend crisis sets HP to 0 with no game over | `friend_qte_manager.gd:189` | 📝 (decided) | 4 |
+| 6 | 🟠 risk | Hangout adds +50 connection but skips `check_luck_reward`; a friend at 100 no longer gets QTEs, so their Luck bonus is never claimed | `friend_hangout.gd:37` | ❓ | 7 |
+| 7 | 🟠 risk | Retry does not restore `friend_qte_timer_min/max`, which crises reduce "permanently" | `friends_collection.gd:62` | ❓ | 7 |
+| 8 | 🟠 maintainability | Luck lives in 3 places: `shop_luck`, `Player.luck`, derived `get_value("luck")`. `get_luck_chance()` and `LUCK_CHANCE_PER_POINT` are dead leftovers from the old points model (only the stale test uses them) | `stats_system.gd:36,120` | 🛠️ comment, ❓ delete | 7 |
+| 9 | 🟠 maintainability | `luck_changed` emitted from 3 callers, `upgrade_luck()` does not emit; friend reward hardcodes `0.9` instead of `Player.MAX_LUCK` | `stats_system.gd:111`, `friend_qte_manager.gd:137-140` | 🛠️ | 4 |
+| 10 | 🟠 maintainability | Player changes scenes on game over; nothing listens to `Player.game_over` | `player.gd:52-60` | 🛠️ | 5 |
+| 11 | 🟠 maintainability | `play_time` ticks in Player (also in menus), so moving it changes timing | `player.gd:44` | 📝 | 5 |
+| 12 | 🟠 maintainability | Hangout/day-transition state (`pending_hangout_friend`, `resume_after_day_transition`, `completed_hangouts`, `is_time_paused`) is written directly from 5 files | `day_system.gd`, `friend_hangout*.gd` | 📝 | 5 |
+| 13 | 🟡 duplication | `SlicePaperQTE` copies `BaseQTE`'s `_process`, timeout and finish logic | `slice_qte.gd:49,221` | 🛠️ | 6 |
+| 14 | 🟡 duplication | Friend-node spawn code copy-pasted in `_complete_recruitment` and `_restore_recruited_friends` | `recruitment_system.gd:170-216` | 🛠️ | 7 |
+| 15 | 🟡 duplication | Literal `100` (max mood/connection) repeated 8 times; day `10` repeated in `DaySystem` | `friend_qte_manager.gd`, `day_system.gd` | 🛠️ | 7 |
+| 16 | 🟡 types | Untyped system refs (`main.gd` `@onready`s, `StatsSystem.energy_system`, `recruitment_system` in several files) | `main.gd`, `stats_system.gd` | 🛠️ | 7 |
+| 17 | 🟢 naming | File/class mismatches: `friend.gd`/`FriendNode`, `slice_qte.gd`/`SlicePaperQTE`, `num_formatter.gd`/`NumberFormatter`; rename touches scenes | `scripts/` | 📝 | 7 |
+| 18 | 🟢 style | ~75 `print` diagnostics (19 in `event_qte_system.gd`); `social_battery_system.gd` comment has profanity | `scripts/` | 📝 | 7 |
+| 19 | 🟢 hygiene | Junk tracked in git: 5 `.tmp` scene backups, 2 copies of `window-light-shadows.patch` | `scenes/main/*.tmp`, `scenes/qte/*.tmp`, repo root, `tests/` | ❓ | 7 |
+| 20 | 🟢 data | Endings hardcode the strings `"Bully Guy"`/`"Bully Girl"` and the number `25` | `day_system.gd:125-145` | 📝 | 7 |
+
+Not covered by tests: crisis flow, game-over path, hangout rewards, day transition, QTE result sprites.
 
 Skills: `ponytail:ponytail-audit`, `pstack:how`, `pstack:blast-radius`, `pstack:thermo-nuclear-code-quality-review`, `mattpocock-skills:codebase-design`, `mattpocock-skills:domain-modeling`, `pstack:principle-minimize-reader-load`
 
