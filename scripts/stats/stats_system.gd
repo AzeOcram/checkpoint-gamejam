@@ -108,7 +108,6 @@ func upgrade(stat_id: String) -> bool:
 	if stat_id == "luck":
 		shop_luck = minf(shop_luck + LUCK_UPGRADE_AMOUNT, MAX_SHOP_LUCK)
 		Player.upgrade_luck(LUCK_UPGRADE_AMOUNT)
-		Player.luck_changed.emit()
 	else:
 		Player.call(STATS[stat_id].upgrade)
 
