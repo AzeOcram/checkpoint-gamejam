@@ -15,7 +15,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 | 2 | Audit (read-only) | ✅ Done |
 | 3 | Regression tests first | ✅ Done |
 | 4 | Resource ownership | ✅ Done |
-| 5 | Clarify Player's responsibility | ⏳ Not started |
+| 5 | Clarify Player's responsibility | ✅ Done |
 | 6 | QTE lifecycle (minimal) | ⏳ Not started |
 | 7 | Data ownership, naming and typing | ⏳ Not started |
 | 8 | Verify, review and PR | ⏳ Not started |
@@ -132,11 +132,14 @@ Note: the Godot MCP is disconnected because the restored `project.godot` does no
 
 Skills: `pstack:principle-boundary-discipline`, `pstack:principle-fix-root-causes`, `pstack:principle-migrate-callers-then-delete-legacy-apis`, `pstack:principle-laziness-protocol`, `ponytail:ponytail`
 
-## 5. ⏳ Clarify Player's responsibility
+## 5. ✅ Clarify Player's responsibility
 
-- [ ] `main.gd` connects `Player.game_over` and changes to `game_over.tscn`
-- [ ] Remove `Player._handle_game_over()` (only caller is `take_damage`)
-- [ ] 📝 `play_time` tick stays in Player, documented with a recommendation
+- [x] `main.gd` connects `Player.game_over` and changes to `game_over.tscn` (finding 10)
+- [x] Removed `Player._handle_game_over()` (its only caller was `take_damage`); Player still emits `hp_changed` and `game_over`, so its public API is unchanged
+- [x] 📝 `play_time` tick stays in Player (finding 11). Recommendation for a later issue: move the tick to `DaySystem`, but note it also runs in menus today, so the move changes when time advances
+- [x] 📝 Hangout and day-transition flags (`pending_hangout_friend`, `resume_after_day_transition`, `completed_hangouts`, `is_time_paused`) stay on Player (finding 12). Recommendation: group them in one small `DayFlow` state object owned by `DaySystem` once the hangout flow settles
+
+Result: all 9 runnable tests pass, including `test_game_over`, which checks that HP reaching 0 still opens the game-over scene.
 
 Skills: `pstack:principle-foundational-thinking`, `pstack:principle-model-the-domain`, `mattpocock-skills:codebase-design`, `pstack:blast-radius`
 
