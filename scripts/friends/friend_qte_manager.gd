@@ -129,7 +129,7 @@ func apply_friend_crisis(crisis_friend: FriendData) -> void:
 	print("FRIEND CRISIS! Other friends' timers permanently reduced by 5 seconds.")
 
 
-# Gives the player the friend's luck bonus upon reaching 100 connection.
+# Gives the player the friend's luck bonus upon reaching maximum connection.
 func check_luck_reward(friend_data: FriendData) -> void:
 	if friend_data.connection < FriendData.MAX_STAT: return
 	if friend_data.luck_bonus_claimed: return
@@ -137,7 +137,7 @@ func check_luck_reward(friend_data: FriendData) -> void:
 	friend_data.luck_bonus_claimed = true
 	Player.upgrade_luck(friend_data.luck)
 
-	print(friend_data.friend_name, " reached 100 connection! Player luck: ", Player.luck * 100, "%")
+	print(friend_data.friend_name, " reached maximum connection! Player luck: ", Player.luck * 100, "%")
 
 func _on_qte_finished(
 	result: QTEData.Result,
