@@ -134,10 +134,8 @@ func check_luck_reward(friend_data: FriendData) -> void:
 	if friend_data.connection < 100: return
 	if friend_data.luck_bonus_claimed: return
 
-	Player.luck = minf(Player.luck + friend_data.luck, 0.9)
 	friend_data.luck_bonus_claimed = true
-
-	Player.luck_changed.emit()
+	Player.upgrade_luck(friend_data.luck)
 
 	print(friend_data.friend_name, " reached 100 connection! Player luck: ", Player.luck * 100, "%")
 
@@ -186,6 +184,7 @@ func _on_qte_finished(
 		if previous_mood > 0 and friend_node.data.mood == 0:
 			print(friend_node.data.friend_name, " triggered a FRIEND CRISIS!")
 			apply_friend_crisis(friend_node.data)
+			# Deliberately not Player.take_damage(): a crisis never ends the run (see tests/test_game_over.gd).
 			Player.hp = maxi(Player.hp - 1, 0)
 			Player.hp_changed.emit()
 
