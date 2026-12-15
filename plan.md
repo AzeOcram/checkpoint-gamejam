@@ -13,7 +13,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 |---|-------|--------|
 | 1 | Setup and baseline | ✅ Done |
 | 2 | Audit (read-only) | ✅ Done |
-| 3 | Regression tests first | ⏳ Not started |
+| 3 | Regression tests first | ✅ Done |
 | 4 | Resource ownership | ⏳ Not started |
 | 5 | Clarify Player's responsibility | ⏳ Not started |
 | 6 | QTE lifecycle (minimal) | ⏳ Not started |
@@ -79,16 +79,40 @@ Class: 🛠️ safe refactor (in scope) · ❓ needs your approval (behavior cha
 | 19 | 🟢 hygiene | Junk tracked in git: 5 `.tmp` scene backups, 2 copies of `window-light-shadows.patch` | `scenes/main/*.tmp`, `scenes/qte/*.tmp`, repo root, `tests/` | ❓ | 7 |
 | 20 | 🟢 data | Endings hardcode the strings `"Bully Guy"`/`"Bully Girl"` and the number `25` | `day_system.gd:125-145` | 📝 | 7 |
 
-Not covered by tests: crisis flow, game-over path, hangout rewards, day transition, QTE result sprites.
+Found while writing the stage 3 tests:
+
+| # | Impact | Finding | Where | Class | Stage |
+|---|--------|---------|-------|-------|-------|
+| 21 | 🔴 correctness | Shop Luck cap fails on float rounding: 10 additions of `0.025` give `0.24999999999999997`, so `is_maxed("luck")` stays false and an 11th upgrade is sold. Player Luck reaches 27.5% instead of 25% and Energy is spent | `stats_system.gd:76-78` | ❓ | 7 |
+| 22 | 🟠 tests | Four existing tests already fail on `origin/main`: `test_friend_alert` (null `friend_info_panel`), `test_friend_list` (card sort), `test_friend_warning` (null seat), `test_friend_recruitment_rules` (names `Player` at compile time) | `tests/` | ❓ | 7 |
+
+Still not covered by tests: hangout rewards, day transition, QTE result sprites.
 
 Skills: `ponytail:ponytail-audit`, `pstack:how`, `pstack:blast-radius`, `pstack:thermo-nuclear-code-quality-review`, `mattpocock-skills:codebase-design`, `mattpocock-skills:domain-modeling`, `pstack:principle-minimize-reader-load`
 
-## 3. ⏳ Regression tests first
+## 3. ✅ Regression tests first
 
-- [ ] `tests/test_resource_ownership.gd`: Energy `add()` refreshes the label, event reward credits `int(lerp(20, 50, progress))`, friend Luck reward clamps at `MAX_LUCK` and emits `luck_changed` once
-- [ ] `tests/test_game_over.gd`: HP 0 emits `game_over` and reaches the game-over scene
-- [ ] `tests/test_qte_lifecycle.gd`: `SlicePaperQTE` timeout gives `FAILURE` after the feedback delay
-- [ ] Note which fail before the fix and which are pure characterization
+- [x] `tests/test_resource_ownership.gd`: Energy `add()` refreshes the label, event reward credits `int(lerp(20, 50, progress))`, friend Luck reward clamps at `MAX_LUCK` and emits `luck_changed` once
+- [x] `tests/test_game_over.gd`: HP 0 emits `game_over` and reaches the game-over scene; a friend crisis does not (decision locked in)
+- [x] `tests/test_qte_lifecycle.gd`: `SlicePaperQTE` timeout, good cut, too-fast cut and too-slow cut each report once after the feedback delay
+- [x] `tests/test_stats_system.gd` updated to the current Luck model and shop UI (finding 4)
+- [x] Note which fail before the fix and which are pure characterization
+
+### 🧪 Test status (headless, Godot 4.6.1, 45s cap each)
+
+| Test | Result | Meaning |
+|------|--------|---------|
+| `test_resource_ownership` | 🔴 3 fail | Expected red: Energy label after `add()`, label and `energy_changed` after event reward. Goes green in stage 4 |
+| `test_game_over` | ✅ pass | Characterization, guards stage 5 |
+| `test_qte_lifecycle` | ✅ pass | Characterization, guards stage 6 |
+| `test_stats_system` | ✅ pass | Fixed; shop cap checks left out until finding 21 is decided |
+| `test_difficulty`, `test_friend_qte_timing`, `test_luck_skip`, `test_sfx`, `test_shortcuts` | ✅ pass | Untouched |
+| `test_friend_alert` | ⚠️ errors | Already broken on `origin/main` (finding 22) |
+| `test_friend_list` | ⚠️ 1 fail | Already broken on `origin/main` (finding 22) |
+| `test_friend_warning` | ⚠️ errors | Already broken on `origin/main` (finding 22) |
+| `test_friend_recruitment_rules` | ⚠️ errors | Already broken on `origin/main` (finding 22) |
+
+Headless runs work after the editor re-imported the Dialogue Manager assets. Always run with a time cap: a test that hits a script error never reaches `quit()`.
 
 Skills: `mattpocock-skills:tdd`, `pstack:tdd`, `pstack:principle-test-behavior-not-implementation`
 
