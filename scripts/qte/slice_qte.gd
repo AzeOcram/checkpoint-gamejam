@@ -40,18 +40,10 @@ func _ready() -> void:
 	_setup_cut_path()
 	paper_sprite_fail.visible = false
 	paper_sprite_success.visible = false
-	_reset_result_sprite()
-
-	if qte_data != null:
-		start(qte_data)
+	super._ready()
 
 
-func _process(delta: float) -> void:
-	if is_finished:
-		return
-
-	time_remaining -= delta
-
+func _update_qte(delta: float) -> void:
 	if is_cutting:
 		cut_elapsed += delta
 
@@ -60,14 +52,12 @@ func _process(delta: float) -> void:
 			_finish(QTEData.Result.FAILURE)
 			return
 
-	if time_remaining <= 0.0:
-		time_remaining = 0.0
-		_update_timer()
-
-		_finish(QTEData.Result.FAILURE)
-		return
-
 	_update_timer()
+
+
+func _on_timeout() -> void:
+	_update_timer()
+	super._on_timeout()
 
 
 func _input(event: InputEvent) -> void:
@@ -89,26 +79,23 @@ func _input(event: InputEvent) -> void:
 
 
 func start(data: QTEData) -> void:
-	qte_data = data
+	super.start(data)
 
+	# The time depends on difficulty, not on the QTE data's duration.
 	time_remaining = pick(6.4, 5.6, 4.0)
 	path_tolerance = pick(28.0, 24.0, 16.0)
 	min_cut_time = pick(0.72, 0.96, 1.2)
 	max_cut_time = pick(2.8, 2.4, 2.0)
-	is_finished = false
 
 	is_cutting = false
 	cut_elapsed = 0.0
 	current_y = PATH_TOP
 
 	feedback_label.visible = false
-	_reset_result_sprite()
 	cut_line.clear_points()
 
 	_apply_data()
 	_update_timer()
-
-	set_process(true)
 
 
 func _apply_data() -> void:
@@ -218,6 +205,7 @@ func _complete_cut() -> void:
 	_finish(QTEData.Result.SUCCESS)
 
 
+# Not BaseQTE's: the result is shown for 2 seconds before the QTE reports it.
 func _finish(result: QTEData.Result) -> void:
 	if is_finished:
 		return
