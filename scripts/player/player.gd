@@ -77,6 +77,7 @@ func upgrade_energy_per_tap(amount: int = 1) -> void:
 
 func upgrade_luck(amount: float = 0.01) -> void:
 	luck = minf(luck + amount, MAX_LUCK)
+	luck_changed.emit()
 
 
 func upgrade_max_hp(amount: int = 1) -> void:
