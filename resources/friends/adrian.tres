@@ -8,26 +8,27 @@
 [ext_resource type="Resource" uid="uid://bd3kh6o8rsrrs" path="res://resources/friend_qna/ditch.tres" id="3_sltui"]
 [ext_resource type="Resource" uid="uid://clej7k1cjuvb5" path="res://resources/friend_qna/down.tres" id="4_hfwfl"]
 [ext_resource type="Resource" uid="uid://bly3n7n822msg" path="res://resources/friend_qna/talk.tres" id="5_k5ajs"]
+[ext_resource type="Resource" uid="uid://07ynb0forhl0" path="res://resources/dialogues/hangout_test.dialogue" id="6_sltui"]
 
 [resource]
 script = ExtResource("1_pq5e7")
 friend_name = "Adrian Louis Llorca"
 desc = "Boys at the Back"
 recruitment_cost = 0
-social_battery_generation = 14
-luck = 0.05
 mood = 85
 connection = 20
+social_battery_generation = 14
+luck = 0.05
 mood_gain = 15
 mood_loss = 35
 connection_gain = 10
 connection_loss = 10
-friend_qte_timer_min = 35
-friend_qte_timer_max = 45
+friend_qte_timer_min = 35.0
+friend_qte_timer_max = 45.0
 sprite = ExtResource("2_v34go")
 sprite2 = ExtResource("3_6giri")
 map_position_index = 27
-recruitment_question = "You could you teach me math?"
+recruitment_question = "Could you teach me math?"
 recruitment_success_label = "Sure, what help do you need?"
 recruitment_failure_label = "You can learn that yourself"
 recruitment_success_feedback = "Wow.. Really? Thanks"
