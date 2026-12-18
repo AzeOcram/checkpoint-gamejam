@@ -1,0 +1,173 @@
+From e581054d007f6f05ab02dd8b8ad7e82e3659d0e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 12:25:48 +0000
+Subject: [PATCH] Add HP hearts HUD above the day plaque
+
+- New HpHearts scene/script shows current and max HP above the day label
+- Losing HP from any source greys the lost heart, flashes it red, shakes it and plays a sound
+- Add hp_lost SFX (reuses the unused UI/style_2/cant_afford.wav)
+---
+ scenes/main/hp_hearts.tscn    |  9 ++++
+ scenes/main/main.tscn         |  4 ++
+ scripts/main/hp_hearts.gd     | 89 +++++++++++++++++++++++++++++++++++
+ scripts/main/hp_hearts.gd.uid |  1 +
+ scripts/main/sfx.gd           |  1 +
+ 5 files changed, 104 insertions(+)
+ create mode 100644 scenes/main/hp_hearts.tscn
+ create mode 100644 scripts/main/hp_hearts.gd
+ create mode 100644 scripts/main/hp_hearts.gd.uid
+
+diff --git a/scenes/main/hp_hearts.tscn b/scenes/main/hp_hearts.tscn
+new file mode 100644
+index 0000000..c7cf5e6
+--- /dev/null
++++ b/scenes/main/hp_hearts.tscn
+@@ -0,0 +1,9 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/main/hp_hearts.gd" id="1_hearts"]
++
++[node name="HpHearts" type="Control"]
++layout_mode = 3
++anchors_preset = 0
++mouse_filter = 2
++script = ExtResource("1_hearts")
+diff --git a/scenes/main/main.tscn b/scenes/main/main.tscn
+index 8fb61ae..92fbbb9 100644
+--- a/scenes/main/main.tscn
++++ b/scenes/main/main.tscn
+@@ -26,6 +26,7 @@
+ [ext_resource type="Script" uid="uid://bb4jq73uhguub" path="res://scripts/main/day_lighting.gd" id="19_dlighting"]
+ [ext_resource type="Script" uid="uid://en1h71i0eko1" path="res://scripts/main/key_hint.gd" id="98_khint"]
+ [ext_resource type="PackedScene" path="res://scenes/main/friend_warning.tscn" id="99_fwarn"]
++[ext_resource type="PackedScene" path="res://scenes/main/hp_hearts.tscn" id="100_hearts"]
+ 
+ [node name="Main" type="Control" unique_id=487311497]
+ layout_mode = 3
+@@ -57,6 +58,9 @@ offset_bottom = 40.0
+ mouse_filter = 2
+ script = ExtResource("3_hxu8e")
+ 
++[node name="HpHearts" parent="UI" instance=ExtResource("100_hearts")]
++position = Vector2(164, 147)
++
+ [node name="FriendsPanel" parent="UI" unique_id=4352755 instance=ExtResource("3_yyfjg")]
+ layout_mode = 0
+ 
+diff --git a/scripts/main/hp_hearts.gd b/scripts/main/hp_hearts.gd
+new file mode 100644
+index 0000000..7cfd961
+--- /dev/null
++++ b/scripts/main/hp_hearts.gd
+@@ -0,0 +1,89 @@
++extends Control
++class_name HpHearts
++
++
++# Row of hearts shown above the day plaque. Full hearts are HP left, grey hearts are HP lost.
++# Losing HP (from any source) shakes the lost hearts, flashes them red and plays a sound.
++
++
++const HEART_TEXTURE := preload("res://assets/ui/icons/HP heart.png")
++const EMPTY_TEXTURE := preload("res://assets/ui/icons/Grey Heart.png")
++# The textures are 20x18, so 10x9 is an exact half-size.
++const HEART_SIZE := Vector2(10, 9)
++const HEART_GAP := 1.0
++const SHAKE_OFFSET := 1.5
++const SHAKE_STEP_TIME := 0.04
++const HIT_FLASH := Color(1.0, 0.3, 0.3, 1.0)
++const FLASH_TIME := 0.35
++
++
++var hearts: Array[TextureRect] = []
++var last_hp: int = 0
++
++
++func _ready() -> void:
++	mouse_filter = Control.MOUSE_FILTER_IGNORE
++	last_hp = Player.hp
++	_rebuild()
++	Player.hp_changed.connect(_on_hp_changed)
++
++
++# Hearts are placed by hand, centered on this node's x, resting on its y.
++func _rebuild() -> void:
++	for heart in hearts:
++		heart.queue_free()
++
++	hearts.clear()
++
++	var count: int = Player.max_hp
++	var total_width: float = count * HEART_SIZE.x + maxi(count - 1, 0) * HEART_GAP
++
++	for i in range(count):
++		var heart := TextureRect.new()
++		var rest_x: float = -total_width / 2.0 + i * (HEART_SIZE.x + HEART_GAP)
++
++		heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++		heart.stretch_mode = TextureRect.STRETCH_SCALE
++		heart.set_meta(&"rest_x", rest_x)
++		add_child(heart)
++		heart.size = HEART_SIZE
++		heart.position = Vector2(rest_x, -HEART_SIZE.y)
++		hearts.append(heart)
++
++	_update_textures()
++
++
++func _update_textures() -> void:
++	for i in range(hearts.size()):
++		hearts[i].texture = HEART_TEXTURE if i < Player.hp else EMPTY_TEXTURE
++
++
++func _on_hp_changed() -> void:
++	var old_hp: int = last_hp
++	last_hp = Player.hp
++
++	# Max HP upgrade: just redraw, no animation.
++	if Player.max_hp != hearts.size():
++		_rebuild()
++		return
++
++	_update_textures()
++
++	if Player.hp >= old_hp:
++		return
++
++	SFX.play(&"hp_lost")
++
++	for i in range(Player.hp, mini(old_hp, hearts.size())):
++		_shake(hearts[i])
++
++
++func _shake(heart: TextureRect) -> void:
++	var rest_x: float = heart.get_meta(&"rest_x")
++	var shake := heart.create_tween()
++
++	for offset: float in [SHAKE_OFFSET, -SHAKE_OFFSET, SHAKE_OFFSET, -SHAKE_OFFSET, 0.0]:
++		shake.tween_property(heart, "position:x", rest_x + offset, SHAKE_STEP_TIME)
++
++	heart.create_tween().tween_property(heart, "modulate", Color.WHITE, FLASH_TIME).from(HIT_FLASH)
+diff --git a/scripts/main/hp_hearts.gd.uid b/scripts/main/hp_hearts.gd.uid
+new file mode 100644
+index 0000000..f9e49dc
+--- /dev/null
++++ b/scripts/main/hp_hearts.gd.uid
+@@ -0,0 +1 @@
++uid://bf0wb3fuln1yn
+diff --git a/scripts/main/sfx.gd b/scripts/main/sfx.gd
+index 6defb39..5db7ccd 100644
+--- a/scripts/main/sfx.gd
++++ b/scripts/main/sfx.gd
+@@ -15,6 +15,7 @@ const SOUNDS := [
+ ]
+ 
+ const OTHER := {
++	&"hp_lost": "res://assets/audio/SFX/UI/style_2/cant_afford.wav",
+ 	&"health_up": "res://assets/audio/SFX/health_up.wav",
+ 	&"luck_up": "res://assets/audio/SFX/luck_up.wav",
+ 	&"energy_up_1": "res://assets/audio/SFX/energy_per_tap_up_1.wav",
+-- 
+2.43.0
+

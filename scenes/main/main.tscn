@@ -58,8 +58,12 @@ offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("3_hxu8e")
 
-[node name="HpHearts" parent="UI" instance=ExtResource("100_hearts")]
-position = Vector2(164, 147)
+[node name="HpHearts" parent="UI" unique_id=707201738 instance=ExtResource("100_hearts")]
+layout_mode = 0
+offset_left = 287.0
+offset_top = 31.0
+offset_right = 287.0
+offset_bottom = 31.0
 
 [node name="FriendsPanel" parent="UI" unique_id=4352755 instance=ExtResource("3_yyfjg")]
 layout_mode = 0
