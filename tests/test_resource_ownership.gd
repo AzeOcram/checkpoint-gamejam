@@ -17,6 +17,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	var main = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(main)
+	main.get_node("Systems/DaySystem").set_process(false)
 	await process_frame
 
 	var energy = main.get_node("Systems/EnergySystem")
