@@ -1,0 +1,351 @@
+From 7142d273bed774f1ffb0f77fb1ed3574e2e8690a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 11:57:10 +0000
+Subject: [PATCH] Add missed-alert and friend crisis UI notifiers
+
+- Floating '-Mood' with a sad face when a friend's alert runs out
+- Friend crisis: 'CRISIS!' popup and shake on the friend, '-5s' popup on every recruited friend
+- Dark red tint on the map and 'In Crisis' card in the friends panel while mood is 0
+- The friend in crisis now also gets their QTE timers reduced by 5s
+- Add FriendData.is_in_crisis(), FriendQTEManager.alert_missed / crisis_started signals
+---
+ resources/friends/friend_data.gd      |  5 ++
+ scripts/friends/friend_map.gd         | 28 ++++++++
+ scripts/friends/friend_map_node.gd    | 92 ++++++++++++++++++++++++++-
+ scripts/friends/friend_qte_manager.gd | 18 +++---
+ scripts/main/friend_card.gd           | 31 +++++++++
+ tests/test_friend_qte_timing.gd       |  7 ++
+ 6 files changed, 172 insertions(+), 9 deletions(-)
+
+diff --git a/resources/friends/friend_data.gd b/resources/friends/friend_data.gd
+index 8d93dae..74a4fb4 100644
+--- a/resources/friends/friend_data.gd
++++ b/resources/friends/friend_data.gd
+@@ -57,3 +57,8 @@ var luck_bonus_claimed: bool = false
+ @export var dialogue_portrait: Texture2D
+ @export var dialogue_id: StringName
+ @export var hangout_dialogue: DialogueResource = preload("res://resources/dialogues/hangout_test.dialogue")
++
++
++# A recruited friend whose mood has hit zero. Clears once their mood rises again.
++func is_in_crisis() -> bool:
++	return unlocked and mood <= 0
+diff --git a/scripts/friends/friend_map.gd b/scripts/friends/friend_map.gd
+index 8d39ab0..298413e 100644
+--- a/scripts/friends/friend_map.gd
++++ b/scripts/friends/friend_map.gd
+@@ -36,6 +36,9 @@ func _ready() -> void:
+ 
+ 	friend_qte_manager.alert_changed.connect(_on_alert_changed)
+ 	friend_qte_manager.alert_ended.connect(_on_alert_ended)
++	friend_qte_manager.alert_missed.connect(_on_alert_missed)
++	friend_qte_manager.crisis_started.connect(_on_crisis_started)
++	friend_qte_manager.qte_finished.connect(_on_friend_qte_finished)
+ 
+ 	friend_info_panel.z_index = 100
+ 	if recruitment_system:
+@@ -217,6 +220,31 @@ func _on_alert_ended(friend_data: FriendData) -> void:
+ 		_restack()
+ 
+ 
++func _on_alert_missed(friend_data: FriendData) -> void:
++	var seat := _seat_for(friend_data)
++
++	if seat != null:
++		seat.show_mood_loss()
++
++
++# Every recruited friend shows the timer penalty at once, the friend in crisis on top.
++func _on_crisis_started(friend_data: FriendData) -> void:
++	for seat: FriendMapNode in seats:
++		if seat.data != null and seat.data.unlocked:
++			seat.show_time_penalty(FriendQTEManager.CRISIS_TIMER_REDUCTION)
++
++	var crisis_seat := _seat_for(friend_data)
++
++	if crisis_seat != null:
++		crisis_seat.show_crisis()
++
++
++# Mood changed, so refresh each seat's crisis tint.
++func _on_friend_qte_finished() -> void:
++	for seat: FriendMapNode in seats:
++		seat.update_appearance()
++
++
+ # Mouse picking follows tree order, so alerted seats go last (before the panel) to match their z_index. Others keep spawn order.
+ func _restack() -> void:
+ 	var index := 0
+diff --git a/scripts/friends/friend_map_node.gd b/scripts/friends/friend_map_node.gd
+index fd4e895..f6cad42 100644
+--- a/scripts/friends/friend_map_node.gd
++++ b/scripts/friends/friend_map_node.gd
+@@ -13,10 +13,26 @@ const ALERT_URGENT_COLOR := Color(1.0, 0.25, 0.2)
+ const ALERT_URGENT_SECONDS := 3.0
+ # Above every seat, below the friend info panel (z 100).
+ const ALERT_Z_INDEX := 90
++const MOOD_LOSS_ICON := preload("res://assets/art/moods/Sad.PNG")
++const MOOD_LOSS_ICON_SIZE := Vector2(10, 10)
++const MOOD_LOSS_TIME := 1.1
++const CRISIS_COLOR := Color(0.85, 0.2, 0.5)
++const CRISIS_POPUP_TIME := 0.9
++const CRISIS_FONT_SIZE := 10
++const TIME_PENALTY_COLOR := Color(1.0, 0.25, 0.2)
++const POPUP_RISE := 14.0
++# Popups spawned together stack upward instead of overlapping.
++const POPUP_STACK_STEP := 11.0
++# Tint kept on a friend while their mood is zero.
++const CRISIS_TINT := Color(0.9, 0.4, 0.45, 1.0)
++const SHAKE_OFFSET := 2.0
++const SHAKE_STEP_TIME := 0.04
+ 
+ var data: FriendData
+ var alert_label: Label
+ var shadow: CharacterShadow
++var _active_popups: int = 0
++var _shake_tween: Tween
+ 
+ 
+ func _ready() -> void:
+@@ -60,7 +76,9 @@ func update_appearance() -> void:
+ 
+ 	shadow.visible = data.unlocked
+ 
+-	if data.unlocked:
++	if data.is_in_crisis():
++		texture_button.modulate = CRISIS_TINT
++	elif data.unlocked:
+ 		texture_button.modulate = Color.WHITE
+ 	else:
+ 		texture_button.modulate = Color(0.35, 0.35, 0.35, 1.0)
+@@ -104,6 +122,78 @@ func show_alert(time_left: float) -> void:
+ 		tween.tween_property(alert_label, "modulate:a", 1.0, 0.15)
+ 
+ 
++# Floating "-Mood" with a sad face, shown when an alert runs out unanswered.
++func show_mood_loss() -> void:
++	_spawn_popup("-Mood", ALERT_URGENT_COLOR, 8, MOOD_LOSS_TIME, MOOD_LOSS_ICON)
++
++
++# Bigger "CRISIS!" popup plus a short shake, for a friend whose mood just hit zero.
++func show_crisis() -> void:
++	_spawn_popup("CRISIS!", CRISIS_COLOR, CRISIS_FONT_SIZE, CRISIS_POPUP_TIME)
++	_shake()
++
++
++# Floating "-5s" for a friend whose QTE timers just shrank.
++func show_time_penalty(seconds: float) -> void:
++	_spawn_popup("-%ds" % roundi(seconds), TIME_PENALTY_COLOR, 8, CRISIS_POPUP_TIME)
++
++
++func _spawn_popup(text: String, color: Color, font_size: int, time: float, icon_texture: Texture2D = null) -> void:
++	var popup := HBoxContainer.new()
++	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	popup.add_theme_constant_override(&"separation", 1)
++	popup.z_index = ALERT_Z_INDEX
++
++	if icon_texture != null:
++		var icon := TextureRect.new()
++		icon.texture = icon_texture
++		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++		icon.custom_minimum_size = MOOD_LOSS_ICON_SIZE
++		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		popup.add_child(icon)
++
++	var label := Label.new()
++	label.text = text
++	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	label.add_theme_font_size_override(&"font_size", font_size)
++	label.add_theme_constant_override(&"outline_size", 3)
++	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
++	label.add_theme_color_override(&"font_color", color)
++	popup.add_child(label)
++
++	add_child(popup)
++	popup.size = popup.get_minimum_size()
++
++	var start := Vector2(
++		(texture_button.size.x - popup.size.x) / 2.0 + texture_button.position.x,
++		-popup.size.y - _active_popups * POPUP_STACK_STEP
++	)
++	popup.position = start
++	_active_popups += 1
++
++	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
++	tween.tween_property(popup, "position:y", start.y - POPUP_RISE, time)
++	tween.tween_property(popup, "modulate:a", 0.0, time * 0.4).set_delay(time * 0.6)
++	tween.chain().tween_callback(_free_popup.bind(popup))
++
++
++func _free_popup(popup: Control) -> void:
++	_active_popups = maxi(_active_popups - 1, 0)
++	popup.queue_free()
++
++
++func _shake() -> void:
++	if _shake_tween != null:
++		_shake_tween.kill()
++
++	var rest_x := texture_button.position.x
++	_shake_tween = create_tween()
++
++	for offset: float in [SHAKE_OFFSET, -SHAKE_OFFSET, SHAKE_OFFSET, -SHAKE_OFFSET, 0.0]:
++		_shake_tween.tween_property(texture_button, "position:x", rest_x + offset, SHAKE_STEP_TIME)
++
++
+ func hide_alert() -> void:
+ 	alert_label.visible = false
+ 	z_index = 0
+diff --git a/scripts/friends/friend_qte_manager.gd b/scripts/friends/friend_qte_manager.gd
+index e87c72b..9965c8d 100644
+--- a/scripts/friends/friend_qte_manager.gd
++++ b/scripts/friends/friend_qte_manager.gd
+@@ -7,8 +7,12 @@ const FRIEND_QTE_SCENE = preload("res://scenes/qte/friend_qte.tscn")
+ signal qte_finished
+ signal alert_changed(friend_data: FriendData, time_left: float)
+ signal alert_ended(friend_data: FriendData)
++signal alert_missed(friend_data: FriendData)
++signal crisis_started(friend_data: FriendData)
+ 
+ const ALERT_DURATION := 10.0
++# Seconds every recruited friend's QTE timers shrink by, per crisis.
++const CRISIS_TIMER_REDUCTION := 5.0
+ 
+ 
+ @onready var qte_queue_manager: QTEQueueManager = get_node("../QTEQueueManager")
+@@ -63,6 +67,7 @@ func tick_alerts(delta: float) -> void:
+ 			continue
+ 
+ 		var friend_node: FriendNode = _close_alert(friend_data)
++		alert_missed.emit(friend_data)
+ 		_on_qte_finished(QTEData.Result.FAILURE, friend_node)
+ 
+ 
+@@ -104,7 +109,7 @@ func _close_alert(friend_data: FriendData) -> FriendNode:
+ 	return friend_node
+ 
+ 
+-# Permanently reduces other friends' QTE timers.
++# Permanently reduces every recruited friend's QTE timers, the crisis friend included.
+ func apply_friend_crisis(crisis_friend: FriendData) -> void:
+ 	for friend_node in recruitment_system.friends:
+ 		if not is_instance_valid(friend_node):
+@@ -112,21 +117,17 @@ func apply_friend_crisis(crisis_friend: FriendData) -> void:
+ 
+ 		var friend_data: FriendData = friend_node.data
+ 
+-		# Exclude the friend who triggered the crisis.
+-		if friend_data == crisis_friend:
+-			continue
+-
+ 		friend_data.friend_qte_timer_min = maxf(
+ 			0.0,
+-			friend_data.friend_qte_timer_min - 5.0
++			friend_data.friend_qte_timer_min - CRISIS_TIMER_REDUCTION
+ 		)
+ 
+ 		friend_data.friend_qte_timer_max = maxf(
+ 			0.0,
+-			friend_data.friend_qte_timer_max - 5.0
++			friend_data.friend_qte_timer_max - CRISIS_TIMER_REDUCTION
+ 		)
+ 
+-	print("FRIEND CRISIS! Other friends' timers permanently reduced by 5 seconds.")
++	print("FRIEND CRISIS! ", crisis_friend.friend_name, " and all other friends' timers permanently reduced by ", CRISIS_TIMER_REDUCTION, " seconds.")
+ 
+ 
+ # Gives the player the friend's luck bonus upon reaching 100 connection.
+@@ -186,6 +187,7 @@ func _on_qte_finished(
+ 		if previous_mood > 0 and friend_node.data.mood == 0:
+ 			print(friend_node.data.friend_name, " triggered a FRIEND CRISIS!")
+ 			apply_friend_crisis(friend_node.data)
++			crisis_started.emit(friend_node.data)
+ 			Player.hp = maxi(Player.hp - 1, 0)
+ 			Player.hp_changed.emit()
+ 
+diff --git a/scripts/main/friend_card.gd b/scripts/main/friend_card.gd
+index 470200b..6224055 100644
+--- a/scripts/main/friend_card.gd
++++ b/scripts/main/friend_card.gd
+@@ -20,12 +20,16 @@ const LOCKED_SHADE := Color(0.35, 0.35, 0.35, 1.0)
+ const GROUP_INFO_TEXT := Color("#68459A")
+ const PREREQUISITE_INFO_TEXT := Color("#A34A3A")
+ const PRESS_SCALE := Vector2(0.96, 0.96)
++const CRISIS_BORDER := Color("#C0264A")
++const CRISIS_BG := Color(1.0, 0.9, 0.92, 1.0)
++const CRISIS_TEXT := Color("#C0264A")
+ 
+ 
+ @onready var identity: VBoxContainer = $HBoxContainer/Identity
+ @onready var portrait: TextureRect = $HBoxContainer/Identity/PortraitBox/Portrait
+ @onready var mood_icon: TextureRect = $HBoxContainer/Identity/PortraitBox/MoodIcon
+ @onready var name_label: Label = $HBoxContainer/Identity/NameLabel
++@onready var mood_label: Label = $HBoxContainer/Stats/MoodLabel
+ @onready var mood_bar: ProgressBar = $HBoxContainer/Stats/MoodBar
+ @onready var connection_bar: ProgressBar = $HBoxContainer/Stats/ConnectionBar
+ @onready var sb_label: Label = $HBoxContainer/Stats/SBLabel
+@@ -37,9 +41,18 @@ const PRESS_SCALE := Vector2(0.96, 0.96)
+ var data: FriendData
+ var recruitment_system
+ var recruitment_info_label: Label
++var _normal_style: StyleBox
++var _crisis_style: StyleBoxFlat
++var _in_crisis: bool = false
+ 
+ 
+ func _ready() -> void:
++	_normal_style = get_theme_stylebox(&"panel")
++	_crisis_style = _normal_style.duplicate() as StyleBoxFlat
++	_crisis_style.border_color = CRISIS_BORDER
++	_crisis_style.bg_color = CRISIS_BG
++	_crisis_style.set_border_width_all(2)
++
+ 	recruitment_info_label = Label.new()
+ 	recruitment_info_label.name = "RecruitmentInfoLabel"
+ 	recruitment_info_label.add_theme_font_size_override(&"font_size", 6)
+@@ -138,6 +151,24 @@ func refresh(generation_progress: float = 0.0) -> void:
+ 	connection_bar.value = data.connection
+ 	sb_label.text = "SB Generation +" + str(data.social_battery_generation)
+ 	sb_bar.value = generation_progress
++	_set_crisis(data.is_in_crisis())
++
++
++# Permanent "In Crisis" look while the friend's mood is zero.
++func _set_crisis(in_crisis: bool) -> void:
++	if in_crisis == _in_crisis:
++		return
++
++	_in_crisis = in_crisis
++
++	if in_crisis:
++		mood_label.text = "In Crisis"
++		mood_label.add_theme_color_override(&"font_color", CRISIS_TEXT)
++		add_theme_stylebox_override(&"panel", _crisis_style)
++	else:
++		mood_label.text = "Mood"
++		mood_label.remove_theme_color_override(&"font_color")
++		add_theme_stylebox_override(&"panel", _normal_style)
+ 
+ 
+ # Shrinks long names so every card's Identity column stays the same width.
+diff --git a/tests/test_friend_qte_timing.gd b/tests/test_friend_qte_timing.gd
+index 4c8e7e3..50c6874 100644
+--- a/tests/test_friend_qte_timing.gd
++++ b/tests/test_friend_qte_timing.gd
+@@ -51,5 +51,12 @@ func _initialize() -> void:
+ 
+ 	manager.apply_friend_crisis(a)
+ 	check(is_equal_approx(b.friend_qte_timer_min, 15.0) and is_equal_approx(b.friend_qte_timer_max, 35.0), "a friend crisis shifts the frequency range down by 5s")
++	check(is_equal_approx(a.friend_qte_timer_min, 95.0) and is_equal_approx(a.friend_qte_timer_max, 135.0), "the friend in crisis also has their frequency range shifted down by 5s")
++
++	var missed: Array = []
++	manager.alert_missed.connect(func(data: FriendData): missed.append(data))
++	manager._on_friend_request_qte(node_b)
++	manager.tick_alerts(FriendQTEManager.ALERT_DURATION + 1.0)
++	check(missed == [b], "an alert that runs out unanswered emits alert_missed for that friend")
+ 
+ 	quit(1 if failures > 0 else 0)
+-- 
+2.43.0
+
