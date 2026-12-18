@@ -184,14 +184,23 @@ func _complete_recruitment(friend_data: FriendData) -> FriendNode:
 	if not Player.recruited_friends.has(friend_data):
 		Player.recruited_friends.append(friend_data)
 
+	var friend_instance := _spawn_friend_node(friend_data)
+	friend_recruited.emit(friend_instance)
+	print("RECRUITED: ", friend_data.friend_name, " | Initial connection: ", friend_data.connection)
+	return friend_instance
+
+
+# Creates the friend's node, lets it request QTEs, and adds it to the friends list.
+func _spawn_friend_node(friend_data: FriendData) -> FriendNode:
 	var friend_instance: FriendNode = FRIEND_SCENE.instantiate()
+
 	if qte_manager:
 		friend_instance.request_friend_qte.connect(qte_manager._on_friend_request_qte)
+
 	add_child(friend_instance)
 	friend_instance.setup(friend_data)
 	friends.append(friend_instance)
-	friend_recruited.emit(friend_instance)
-	print("RECRUITED: ", friend_data.friend_name, " | Initial connection: ", friend_data.connection)
+
 	return friend_instance
 
 
@@ -205,14 +214,6 @@ func _restore_recruited_friends() -> void:
 			continue
 
 		friend_data.unlocked = true
-
-		var friend_instance: FriendNode = FRIEND_SCENE.instantiate()
-
-		if qte_manager:
-			friend_instance.request_friend_qte.connect(qte_manager._on_friend_request_qte)
-
-		add_child(friend_instance)
-		friend_instance.setup(friend_data)
-		friends.append(friend_instance)
+		_spawn_friend_node(friend_data)
 
 		print("RESTORED: ", friend_data.friend_name)

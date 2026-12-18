@@ -3,6 +3,9 @@
 extends Resource
 class_name FriendData
 
+# Mood and connection both run from 0 to this value.
+const MAX_STAT: int = 100
+
 # Friend identity
 @export var friend_name: String = "Friend"
 @export var desc: String = "Friend"

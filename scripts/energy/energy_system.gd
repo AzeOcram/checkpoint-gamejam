@@ -26,6 +26,7 @@ func get_amount() -> int:
 # Adds Energy to the player.
 func add(amount: int) -> void:
 	Player.energy += amount
+	update_energy_ui()
 	energy_changed.emit()
 
 
@@ -49,7 +50,6 @@ func can_afford(amount: int) -> bool:
 
 func _on_tapped(tap_position: Vector2) -> void:
 	add(Player.get_energy_per_tap())
-	update_energy_ui()
 	spawn_energy_feedback(tap_position)
 
 

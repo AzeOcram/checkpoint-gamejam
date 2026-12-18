@@ -28,7 +28,7 @@ func _on_friend_request_qte(friend_node: FriendNode) -> void:
 		return
 
 	# Friends with maximum connection no longer trigger QTEs.
-	if friend_node.data.connection >= 100:
+	if friend_node.data.connection >= FriendData.MAX_STAT:
 		friend_node.pause_monitoring()
 		return
 
@@ -130,17 +130,15 @@ func apply_friend_crisis(crisis_friend: FriendData) -> void:
 	print("FRIEND CRISIS! ", crisis_friend.friend_name, " and all other friends' timers permanently reduced by ", CRISIS_TIMER_REDUCTION, " seconds.")
 
 
-# Gives the player the friend's luck bonus upon reaching 100 connection.
-func check_luck_reward(friend_data: FriendData) -> void:
-	if friend_data.connection < 100: return
+# Gives the player the friend's Luck bonus upon reaching maximum connection.
+static func check_luck_reward(friend_data: FriendData) -> void:
+	if friend_data.connection < FriendData.MAX_STAT: return
 	if friend_data.luck_bonus_claimed: return
 
-	Player.luck = minf(Player.luck + friend_data.luck, 0.9)
 	friend_data.luck_bonus_claimed = true
+	Player.upgrade_luck(friend_data.luck)
 
-	Player.luck_changed.emit()
-
-	print(friend_data.friend_name, " reached 100 connection! Player luck: ", Player.luck * 100, "%")
+	print(friend_data.friend_name, " reached maximum connection! Player luck: ", Player.luck * 100, "%")
 
 func _on_qte_finished(
 	result: QTEData.Result,
@@ -154,18 +152,18 @@ func _on_qte_finished(
 	if result == QTEData.Result.SUCCESS:
 		friend_node.data.mood = min(
 			friend_node.data.mood + friend_node.data.mood_gain,
-			100
+			FriendData.MAX_STAT
 		)
 
 		friend_node.data.connection = min(
 			friend_node.data.connection + friend_node.data.connection_gain,
-			100
+			FriendData.MAX_STAT
 		)
 
 		print(friend_node.data.friend_name, " QTE SUCCESS!")
 
 		# Check whether the friend has reached maximum connection.
-		check_luck_reward(friend_node.data)
+		FriendQTEManager.check_luck_reward(friend_node.data)
 
 	else:
 		# Remember the mood before applying the penalty.
@@ -188,11 +186,11 @@ func _on_qte_finished(
 			print(friend_node.data.friend_name, " triggered a FRIEND CRISIS!")
 			apply_friend_crisis(friend_node.data)
 			crisis_started.emit(friend_node.data)
-			Player.hp = maxi(Player.hp - 1, 0)
-			Player.hp_changed.emit()
+			# Use Player's damage API so lethal friend crises trigger game over.
+			Player.take_damage(1)
 
 	# Stop monitoring if the friend has reached maximum connection.
-	if friend_node.data.connection >= 100:
+	if friend_node.data.connection >= FriendData.MAX_STAT:
 		friend_node.pause_monitoring()
 	else:
 		friend_node.resume_monitoring()

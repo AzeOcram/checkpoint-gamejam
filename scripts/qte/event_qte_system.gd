@@ -9,6 +9,7 @@ class_name EventQTESystem
 
 @onready var timer: Timer = $Timer
 @onready var stats_system: Node = get_node("../StatsSystem")
+@onready var energy_system: Node = get_node("../EnergySystem")
 
 
 var qte_list = QTEList.new().qte_list
@@ -159,7 +160,7 @@ func on_qte_finish(result: QTEData.Result) -> void:
 
 	if result == QTEData.Result.SUCCESS:
 		var energy_reward = lerp(20.0, 50.0, Player.progress_score)
-		Player.energy += energy_reward
+		energy_system.add(int(energy_reward))
 
 		print("QTE SUCCESS - Energy gained: ", energy_reward)
 	else:

@@ -64,4 +64,16 @@ func reset_friends() -> void:
 		friend_data.connection = 0
 		friend_data.luck_bonus_claimed = false
 
+		# Crisis penalties affect the live resource, so reload its authored timer values on Retry.
+		if not friend_data.resource_path.is_empty():
+			var original_friend_data := ResourceLoader.load(
+				friend_data.resource_path,
+				"",
+				ResourceLoader.CACHE_MODE_IGNORE
+			) as FriendData
+
+			if original_friend_data != null:
+				friend_data.friend_qte_timer_min = original_friend_data.friend_qte_timer_min
+				friend_data.friend_qte_timer_max = original_friend_data.friend_qte_timer_max
+
 	emit_changed()
