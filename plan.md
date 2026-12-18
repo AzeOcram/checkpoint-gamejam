@@ -159,17 +159,22 @@ Result: all 9 runnable tests pass, including all four paths of `test_qte_lifecyc
 
 Skills: `pstack:principle-subtract-before-you-add`, `pstack:principle-redesign-from-first-principles`, `mattpocock-skills:codebase-design`
 
-## 7. ✅ Data ownership, naming and typing (safe items only)
+## 7. ✅ Data ownership, naming, typing and approved audit decisions
 
-Done (all behavior-preserving, all tests green):
+Completed (includes approved behavior changes; final verification pending):
 - [x] `tests/test_recruitment_restore.gd`: new, covers restored and newly recruited friends, green before and after the refactor
 - [x] Finding 3: `trash_qte.gd` preload path `Trash 2.png` → `Trash 2.PNG` (the file name in git)
 - [x] Finding 14: `recruitment_system.gd` has one `_spawn_friend_node()` used by `_complete_recruitment` and `_restore_recruited_friends`
 - [x] Finding 15: `FriendData.MAX_STAT` replaces the repeated `100` in `friend_qte_manager.gd` and `friend_hangout.gd`; `DaySystem.LAST_DAY` replaces the repeated `10`
-- [x] Finding 8 (comment half): `stats_system.gd` now says what `shop_luck` and `Player.luck` each hold
+- [x] Finding 5: lethal friend crises use `Player.take_damage(1)` and trigger Game Over.
+- [x] Finding 6: hangouts call the shared one-time Luck reward helper after increasing connection.
+- [x] Finding 7: Retry reloads each friend's authored QTE timer values.
+- [x] Finding 8: documented the Luck ownership split and removed the obsolete Luck API.
+- [x] Finding 19: removed the five `.tmp` backups and both `window-light-shadows.patch` copies.
+- [x] Finding 21: replaced float-based shop tracking with an integer Luck level and a 25% cap.
+- [x] Finding 22: deleted the four pre-existing failing tests and their UID files, as requested.
 
-Left alone, with the reason:
-- [x] Findings 6, 7, 8, 19, 21 and 22: applied as approved in the PR discussion
+Deferred, with the reason:
 - [ ] 📝 Finding 16 (types): the systems have no `class_name` (`EnergySystem`, `StatsSystem`, `RecruitmentSystem`), so typed references need new global names; deferred
 - [ ] 📝 Finding 17 (file/class names: `friend.gd` / `FriendNode`, `num_formatter.gd` / `NumberFormatter`, `slice_qte.gd` / `SlicePaperQTE`): renaming touches scenes and `.tres` files
 - [ ] 📝 Finding 18 (~75 `print` calls, one rude comment in `social_battery_system.gd`): kept, other developers may rely on them
