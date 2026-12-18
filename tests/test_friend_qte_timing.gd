@@ -51,5 +51,12 @@ func _initialize() -> void:
 
 	manager.apply_friend_crisis(a)
 	check(is_equal_approx(b.friend_qte_timer_min, 15.0) and is_equal_approx(b.friend_qte_timer_max, 35.0), "a friend crisis shifts the frequency range down by 5s")
+	check(is_equal_approx(a.friend_qte_timer_min, 95.0) and is_equal_approx(a.friend_qte_timer_max, 135.0), "the friend in crisis also has their frequency range shifted down by 5s")
+
+	var missed: Array = []
+	manager.alert_missed.connect(func(data: FriendData): missed.append(data))
+	manager._on_friend_request_qte(node_b)
+	manager.tick_alerts(FriendQTEManager.ALERT_DURATION + 1.0)
+	check(missed == [b], "an alert that runs out unanswered emits alert_missed for that friend")
 
 	quit(1 if failures > 0 else 0)

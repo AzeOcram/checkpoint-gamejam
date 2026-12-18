@@ -13,10 +13,26 @@ const ALERT_URGENT_COLOR := Color(1.0, 0.25, 0.2)
 const ALERT_URGENT_SECONDS := 3.0
 # Above every seat, below the friend info panel (z 100).
 const ALERT_Z_INDEX := 90
+const MOOD_LOSS_ICON := preload("res://assets/art/moods/Sad.PNG")
+const MOOD_LOSS_ICON_SIZE := Vector2(10, 10)
+const MOOD_LOSS_TIME := 1.1
+const CRISIS_COLOR := Color(0.85, 0.2, 0.5)
+const CRISIS_POPUP_TIME := 0.9
+const CRISIS_FONT_SIZE := 10
+const TIME_PENALTY_COLOR := Color(1.0, 0.25, 0.2)
+const POPUP_RISE := 14.0
+# Popups spawned together stack upward instead of overlapping.
+const POPUP_STACK_STEP := 11.0
+# Tint kept on a friend while their mood is zero.
+const CRISIS_TINT := Color(0.9, 0.4, 0.45, 1.0)
+const SHAKE_OFFSET := 2.0
+const SHAKE_STEP_TIME := 0.04
 
 var data: FriendData
 var alert_label: Label
 var shadow: CharacterShadow
+var _active_popups: int = 0
+var _shake_tween: Tween
 
 
 func _ready() -> void:
@@ -60,7 +76,9 @@ func update_appearance() -> void:
 
 	shadow.visible = data.unlocked
 
-	if data.unlocked:
+	if data.is_in_crisis():
+		texture_button.modulate = CRISIS_TINT
+	elif data.unlocked:
 		texture_button.modulate = Color.WHITE
 	else:
 		texture_button.modulate = Color(0.35, 0.35, 0.35, 1.0)
@@ -102,6 +120,78 @@ func show_alert(time_left: float) -> void:
 		var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 		tween.tween_property(alert_label, "scale", Vector2.ONE, 0.2)
 		tween.tween_property(alert_label, "modulate:a", 1.0, 0.15)
+
+
+# Floating "-Mood" with a sad face, shown when an alert runs out unanswered.
+func show_mood_loss() -> void:
+	_spawn_popup("-Mood", ALERT_URGENT_COLOR, 8, MOOD_LOSS_TIME, MOOD_LOSS_ICON)
+
+
+# Bigger "CRISIS!" popup plus a short shake, for a friend whose mood just hit zero.
+func show_crisis() -> void:
+	_spawn_popup("CRISIS!", CRISIS_COLOR, CRISIS_FONT_SIZE, CRISIS_POPUP_TIME)
+	_shake()
+
+
+# Floating "-5s" for a friend whose QTE timers just shrank.
+func show_time_penalty(seconds: float) -> void:
+	_spawn_popup("-%ds" % roundi(seconds), TIME_PENALTY_COLOR, 8, CRISIS_POPUP_TIME)
+
+
+func _spawn_popup(text: String, color: Color, font_size: int, time: float, icon_texture: Texture2D = null) -> void:
+	var popup := HBoxContainer.new()
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popup.add_theme_constant_override(&"separation", 1)
+	popup.z_index = ALERT_Z_INDEX
+
+	if icon_texture != null:
+		var icon := TextureRect.new()
+		icon.texture = icon_texture
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = MOOD_LOSS_ICON_SIZE
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		popup.add_child(icon)
+
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_constant_override(&"outline_size", 3)
+	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	label.add_theme_color_override(&"font_color", color)
+	popup.add_child(label)
+
+	add_child(popup)
+	popup.size = popup.get_minimum_size()
+
+	var start := Vector2(
+		(texture_button.size.x - popup.size.x) / 2.0 + texture_button.position.x,
+		-popup.size.y - _active_popups * POPUP_STACK_STEP
+	)
+	popup.position = start
+	_active_popups += 1
+
+	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(popup, "position:y", start.y - POPUP_RISE, time)
+	tween.tween_property(popup, "modulate:a", 0.0, time * 0.4).set_delay(time * 0.6)
+	tween.chain().tween_callback(_free_popup.bind(popup))
+
+
+func _free_popup(popup: Control) -> void:
+	_active_popups = maxi(_active_popups - 1, 0)
+	popup.queue_free()
+
+
+func _shake() -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+
+	var rest_x := texture_button.position.x
+	_shake_tween = create_tween()
+
+	for offset: float in [SHAKE_OFFSET, -SHAKE_OFFSET, SHAKE_OFFSET, -SHAKE_OFFSET, 0.0]:
+		_shake_tween.tween_property(texture_button, "position:x", rest_x + offset, SHAKE_STEP_TIME)
 
 
 func hide_alert() -> void:
