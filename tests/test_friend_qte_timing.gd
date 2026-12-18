@@ -59,4 +59,11 @@ func _initialize() -> void:
 	manager.tick_alerts(FriendQTEManager.ALERT_DURATION + 1.0)
 	check(missed == [b], "an alert that runs out unanswered emits alert_missed for that friend")
 
+	# Retry restores each friend's authored timer range, including non-default resource values.
+	var a_defaults := ResourceLoader.load(a.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE) as FriendData
+	var b_defaults := ResourceLoader.load(b.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE) as FriendData
+	Player.restart()
+	check(is_equal_approx(a.friend_qte_timer_min, a_defaults.friend_qte_timer_min) and is_equal_approx(a.friend_qte_timer_max, a_defaults.friend_qte_timer_max), "Retry restores the crisis friend's authored timer range")
+	check(is_equal_approx(b.friend_qte_timer_min, b_defaults.friend_qte_timer_min) and is_equal_approx(b.friend_qte_timer_max, b_defaults.friend_qte_timer_max), "Retry restores other friends' authored timer range")
+
 	quit(1 if failures > 0 else 0)

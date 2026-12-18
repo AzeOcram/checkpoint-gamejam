@@ -19,3 +19,10 @@ func _ready() -> void:
 	game_input.tapped.connect(energy_system._on_tapped)
 	# Give RecruitmentSystem access to SocialBatterySystem.
 	recruitment_system.social_battery_system = social_battery_system
+
+	Player.game_over.connect(_on_game_over)
+
+
+func _on_game_over() -> void:
+	print("GAME OVER - Player ran out of HP!")
+	get_tree().change_scene_to_file("res://scenes/main/game_over.tscn")

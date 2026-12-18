@@ -11,7 +11,7 @@ signal stats_changed
 # Energy is spent through EnergySystem.
 
 # shortcut: placeholder caps and base costs, tune once balancing starts.
-# Level is derived from the Player's value, so there is one source of truth.
+# Non-Luck levels come from Player; Luck shop progress is tracked as an integer to avoid float rounding.
 const STATS := {
 	"energy_per_tap": {
 		"name": "Energy Per Tap",
@@ -36,17 +36,16 @@ const STATS := {
 	},
 }
 
-# Each Luck point gives this chance to skip a QTE.
-const LUCK_CHANCE_PER_POINT := 0.025
-
 # Friend and shop Luck stack; the skip chance stops here so event QTEs keep appearing.
 const MAX_SKIP_CHANCE := 0.5
 
 # Shop Luck
-const MAX_SHOP_LUCK: float = 0.25
 const LUCK_UPGRADE_AMOUNT: float = 0.025
 
-var shop_luck: float = 0.0
+# Luck lives in two places, do not mix them up:
+# - shop_luck_level: only the integer number of Luck upgrades bought in the shop (0 to 10).
+# - Player.luck: total Luck, shop upgrades plus friend rewards. Skips and the UI read this one.
+var shop_luck_level: int = 0
 var energy_system
 
 
@@ -62,10 +61,10 @@ func get_stat_name(stat_id: String) -> String:
 	return STATS[stat_id].name
 
 
-# Returns the stat's current value, stored in Player.
+# Returns the stat's current value; non-Luck values are stored in Player.
 func get_value(stat_id: String) -> int:
 	if stat_id == "luck":
-		return int(round(shop_luck / LUCK_UPGRADE_AMOUNT))
+		return shop_luck_level
 
 	return Player.get(stat_id)
 
@@ -81,7 +80,7 @@ func get_cost(stat_id: String) -> int:
 
 func is_maxed(stat_id: String) -> bool:
 	if stat_id == "luck":
-		return shop_luck >= MAX_SHOP_LUCK
+		return shop_luck_level >= STATS[stat_id].max
 
 	return get_value(stat_id) >= STATS[stat_id].max
 
@@ -106,9 +105,8 @@ func upgrade(stat_id: String) -> bool:
 		return false
 
 	if stat_id == "luck":
-		shop_luck = minf(shop_luck + LUCK_UPGRADE_AMOUNT, MAX_SHOP_LUCK)
+		shop_luck_level += 1
 		Player.upgrade_luck(LUCK_UPGRADE_AMOUNT)
-		Player.luck_changed.emit()
 	else:
 		Player.call(STATS[stat_id].upgrade)
 
@@ -116,19 +114,14 @@ func upgrade(stat_id: String) -> bool:
 	return true
 
 
-# Returns the chance (0.0 - 1.0) that a QTE is skipped.
-func get_luck_chance() -> float:
-	return Player.get_luck() * LUCK_CHANCE_PER_POINT
-
-
 # Luck check for the QTE system. Call before showing a QTE.
 # Returns true if the QTE should be skipped (treat it as SUCCESS).
-# The roll can be passed in for testing.
+# The roll uses Player's current Luck and is capped by MAX_SKIP_CHANCE.
 func roll_luck_skip() -> bool:
 	return randf() < minf(Player.luck, MAX_SKIP_CHANCE)
 
 
 # Resets shop upgrade tracking when starting a new game.
 func restart() -> void:
-	shop_luck = 0.0
+	shop_luck_level = 0
 	stats_changed.emit()
