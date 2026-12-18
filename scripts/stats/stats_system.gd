@@ -11,7 +11,7 @@ signal stats_changed
 # Energy is spent through EnergySystem.
 
 # shortcut: placeholder caps and base costs, tune once balancing starts.
-# Level is derived from the Player's value, so there is one source of truth.
+# Non-Luck levels come from Player; Luck shop progress is tracked as an integer to avoid float rounding.
 const STATS := {
 	"energy_per_tap": {
 		"name": "Energy Per Tap",
@@ -61,7 +61,7 @@ func get_stat_name(stat_id: String) -> String:
 	return STATS[stat_id].name
 
 
-# Returns the stat's current value, stored in Player.
+# Returns the stat's current value; non-Luck values are stored in Player.
 func get_value(stat_id: String) -> int:
 	if stat_id == "luck":
 		return shop_luck_level
@@ -116,7 +116,7 @@ func upgrade(stat_id: String) -> bool:
 
 # Luck check for the QTE system. Call before showing a QTE.
 # Returns true if the QTE should be skipped (treat it as SUCCESS).
-# The roll can be passed in for testing.
+# The roll uses Player's current Luck and is capped by MAX_SKIP_CHANCE.
 func roll_luck_skip() -> bool:
 	return randf() < minf(Player.luck, MAX_SKIP_CHANCE)
 
