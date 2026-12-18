@@ -15,6 +15,7 @@ const SOUNDS := [
 ]
 
 const OTHER := {
+	&"hp_lost": "res://assets/audio/SFX/UI/style_2/cant_afford.wav",
 	&"health_up": "res://assets/audio/SFX/health_up.wav",
 	&"luck_up": "res://assets/audio/SFX/luck_up.wav",
 	&"energy_up_1": "res://assets/audio/SFX/energy_per_tap_up_1.wav",

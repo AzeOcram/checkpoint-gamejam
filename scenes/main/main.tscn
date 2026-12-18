@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://bb4jq73uhguub" path="res://scripts/main/day_lighting.gd" id="19_dlighting"]
 [ext_resource type="Script" uid="uid://en1h71i0eko1" path="res://scripts/main/key_hint.gd" id="98_khint"]
 [ext_resource type="PackedScene" path="res://scenes/main/friend_warning.tscn" id="99_fwarn"]
+[ext_resource type="PackedScene" path="res://scenes/main/hp_hearts.tscn" id="100_hearts"]
 
 [node name="Main" type="Control" unique_id=487311497]
 layout_mode = 3
@@ -56,6 +57,9 @@ offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("3_hxu8e")
+
+[node name="HpHearts" parent="UI" instance=ExtResource("100_hearts")]
+position = Vector2(164, 147)
 
 [node name="FriendsPanel" parent="UI" unique_id=4352755 instance=ExtResource("3_yyfjg")]
 layout_mode = 0
