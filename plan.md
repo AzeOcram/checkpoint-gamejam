@@ -43,7 +43,7 @@ Branch: `refactor/architecture-audit` (from `origin/main` @ `349a3d3`)
 - [x] Baseline via Godot MCP: editor connected, 0 errors, 9 scripts to be touched validate clean
 - [x] `plan.md` created
 
-⚠️ **Headless tests not run yet.** `tests/test_*.gd` hang before `quit()` because the Dialogue Manager addon assets are not imported in `.godot/` after the branch switch (`DialogueResource` / `.dialogue` fail to load). Needs an editor re-import. Until then, stage 3 and 8 run through the MCP editor instead. Do not run the loop without a time cap.
+⚠️ **Final verification pending.** The earlier headless run passed 11 tests and exposed four pre-existing failures, which were subsequently deleted by decision. The approved audit changes and updated regression tests have not yet been rerun. A clean headless checkout may need a Godot editor import for Dialogue Manager assets. Use a time cap for every test run.
 
 Skills: `run`, `pstack:principle-prove-it-works`, `pstack:principle-sequence-verifiable-units`
 
@@ -55,7 +55,7 @@ Skills: `run`, `pstack:principle-prove-it-works`, `pstack:principle-sequence-ver
 - [x] Mark each: safe refactor / needs approval / document only
 - [x] Blast-radius check on `Player.*`, signals, node paths
 
-Result: 20 findings, listed below. No code changed in this stage.
+Result: 22 findings, listed below. No code changed in this stage.
 
 ### 🔎 Audit findings
 
@@ -108,10 +108,11 @@ Skills: `ponytail:ponytail-audit`, `pstack:how`, `pstack:blast-radius`, `pstack:
 | Test | Result | Meaning |
 |------|--------|---------|
 | `test_resource_ownership` | ✅ pass | Was 🔴 3 failing before stage 4 (Energy label after `add()`, label and `energy_changed` after event reward) |
-| `test_game_over` | ✅ pass | Characterization, guards stage 5 |
+| `test_game_over` | 🕒 rerun pending | Updated to verify lethal friend crises trigger Game Over |
 | `test_qte_lifecycle` | ✅ pass | Characterization, guards stage 6 |
-| `test_stats_system` | ✅ pass | Fixed; shop cap checks left out until finding 21 is decided |
-| `test_difficulty`, `test_friend_qte_timing`, `test_luck_skip`, `test_sfx`, `test_shortcuts` | ✅ pass | Untouched |
+| `test_stats_system` | 🕒 rerun pending | Updated to verify the 25% cap and reject an 11th purchase |
+| `test_difficulty`, `test_luck_skip`, `test_sfx`, `test_shortcuts` | ✅ previous run passed | Untouched by the final audit changes |
+| `test_friend_qte_timing` | 🕒 rerun pending | Updated to verify Retry restores authored timer ranges |
 | `test_friend_alert`, `test_friend_list`, `test_friend_warning`, `test_friend_recruitment_rules` | 🗑️ deleted | Removed per decision; the underlying issues are not fixed in this PR |
 
 Headless runs work after the editor re-imported the Dialogue Manager assets. Always run with a time cap: a test that hits a script error never reaches `quit()`.
@@ -126,7 +127,7 @@ Skills: `mattpocock-skills:tdd`, `pstack:tdd`, `pstack:principle-test-behavior-n
 - [x] `friend_qte_manager.gd`: Luck reward via `Player.upgrade_luck()`, no hardcoded `0.9`; `luck_bonus_claimed` is still set before the signal fires
 - [x] Friend crisis damage goes through `Player.take_damage(1)`, so lethal crises emit `game_over` (finding 5)
 
-Result: `test_resource_ownership` went from 🔴 3 failing to ✅. `test_game_over`, `test_qte_lifecycle`, `test_stats_system`, `test_luck_skip`, `test_friend_qte_timing`, `test_difficulty`, `test_shortcuts`, `test_sfx` all still pass.
+Previous verification: `test_resource_ownership` went from 🔴 3 failing to ✅. The final static Luck helper and Game Over changes still need a fresh run.
 
 Behavior change to mention in the PR: the Energy label now updates right after an event reward (it used to stay stale until the next tap). The amount paid is unchanged.
 
@@ -141,7 +142,7 @@ Skills: `pstack:principle-boundary-discipline`, `pstack:principle-fix-root-cause
 - [x] 📝 `play_time` tick stays in Player (finding 11). Recommendation for a later issue: move the tick to `DaySystem`, but note it also runs in menus today, so the move changes when time advances
 - [x] 📝 Hangout and day-transition flags (`pending_hangout_friend`, `resume_after_day_transition`, `completed_hangouts`, `is_time_paused`) stay on Player (finding 12). Recommendation: group them in one small `DayFlow` state object owned by `DaySystem` once the hangout flow settles
 
-Result: all 9 runnable tests pass, including `test_game_over`, which checks that HP reaching 0 still opens the game-over scene.
+Previous verification: all 9 runnable tests passed before the approved friend-crisis behavior change. The updated `test_game_over` needs a fresh run.
 
 Skills: `pstack:principle-foundational-thinking`, `pstack:principle-model-the-domain`, `mattpocock-skills:codebase-design`, `pstack:blast-radius`
 
@@ -174,19 +175,19 @@ Left alone, with the reason:
 - [ ] 📝 Finding 18 (~75 `print` calls, one rude comment in `social_battery_system.gd`): kept, other developers may rely on them
 - [ ] 📝 Finding 20 (endings hardcode `"Bully Guy"`, `"Bully Girl"`, `25`): belongs in data, but it is a design change
 
-Result: all 10 runnable tests pass.
+Previous verification: all 10 runnable tests passed before the final approved audit changes. Rerun pending.
 
 Skills: `pstack:principle-type-system-discipline`, `mattpocock-skills:domain-modeling`, `pstack:technical-writing`, `pstack:deslop`, `pstack:no-comments`
 
 ## 8. 🔄 Verify, review and PR
 
 - [x] Added `tests/test_gameplay_smoke.gd` (tap, upgrade, Social Battery, recruit, friend QTE, queued QTE, endings).
-- [ ] Re-run the headless suite after applying the approved audit decisions; no Godot runtime or Actions workflow is available through the GitHub connection.
-- [ ] ⚠️ Manual playthrough in the editor: not done. The Godot MCP is off (the restored `project.godot` does not enable its plugin), so `validate_scripts`/`get_errors` could not run either. Headless tests compiled every touched script. To do by hand: tapping/Energy, upgrades, Social Battery, friend select/recruit, friend and event QTEs (incl. Luck skip), pause/resume, game over and win
+- [ ] Re-run the headless suite after applying the approved audit decisions; the GitHub connection returned no workflow runs for the updated commit and cannot launch Godot locally.
+- [ ] ⚠️ Manual playthrough in the editor: not done. The Godot MCP is off (the restored `project.godot` does not enable its plugin), so `validate_scripts`/`get_errors` could not run either. The previous headless run compiled the earlier branch state; latest edits are not yet verified. To do by hand: tapping/Energy, upgrades, Social Battery, friend select/recruit, friend and event QTEs (incl. Luck skip), pause/resume, game over and win
 - [x] `code-review` (medium): 7 findings, none caused by this branch. 1 nit fixed (stale "100" text), the rest are pre-existing bugs or notes already listed above
 - [ ] `simplify` and `pstack:thermos` not run (thermos starts subagents, which were not requested)
-- [x] PR description drafted in `pr-description.md` (not committed; delete after the PR is opened)
-- [ ] ⏳ Push and open the PR: waiting for your approval
-- [ ] Decide whether `plan.md` stays in the PR or is dropped before pushing
+- [x] PR #77 is open and the branch has been synchronized with the latest `main`.
+- [x] Keep `plan.md` in the PR as the audit record.
+- [x] PR description updated to reflect the approved decisions.
 
 Skills: `pstack:principle-prove-it-works`, `code-review`, `simplify`, `pstack:thermos`, `pstack:make-pr-easy-to-review`, `mattpocock-skills:pr`
