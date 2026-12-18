@@ -7,8 +7,12 @@ const FRIEND_QTE_SCENE = preload("res://scenes/qte/friend_qte.tscn")
 signal qte_finished
 signal alert_changed(friend_data: FriendData, time_left: float)
 signal alert_ended(friend_data: FriendData)
+signal alert_missed(friend_data: FriendData)
+signal crisis_started(friend_data: FriendData)
 
 const ALERT_DURATION := 10.0
+# Seconds every recruited friend's QTE timers shrink by, per crisis.
+const CRISIS_TIMER_REDUCTION := 5.0
 
 
 @onready var qte_queue_manager: QTEQueueManager = get_node("../QTEQueueManager")
@@ -63,6 +67,7 @@ func tick_alerts(delta: float) -> void:
 			continue
 
 		var friend_node: FriendNode = _close_alert(friend_data)
+		alert_missed.emit(friend_data)
 		_on_qte_finished(QTEData.Result.FAILURE, friend_node)
 
 
@@ -104,7 +109,7 @@ func _close_alert(friend_data: FriendData) -> FriendNode:
 	return friend_node
 
 
-# Permanently reduces other friends' QTE timers.
+# Permanently reduces every recruited friend's QTE timers, the crisis friend included.
 func apply_friend_crisis(crisis_friend: FriendData) -> void:
 	for friend_node in recruitment_system.friends:
 		if not is_instance_valid(friend_node):
@@ -112,21 +117,17 @@ func apply_friend_crisis(crisis_friend: FriendData) -> void:
 
 		var friend_data: FriendData = friend_node.data
 
-		# Exclude the friend who triggered the crisis.
-		if friend_data == crisis_friend:
-			continue
-
 		friend_data.friend_qte_timer_min = maxf(
 			0.0,
-			friend_data.friend_qte_timer_min - 5.0
+			friend_data.friend_qte_timer_min - CRISIS_TIMER_REDUCTION
 		)
 
 		friend_data.friend_qte_timer_max = maxf(
 			0.0,
-			friend_data.friend_qte_timer_max - 5.0
+			friend_data.friend_qte_timer_max - CRISIS_TIMER_REDUCTION
 		)
 
-	print("FRIEND CRISIS! Other friends' timers permanently reduced by 5 seconds.")
+	print("FRIEND CRISIS! ", crisis_friend.friend_name, " and all other friends' timers permanently reduced by ", CRISIS_TIMER_REDUCTION, " seconds.")
 
 
 # Gives the player the friend's luck bonus upon reaching 100 connection.
@@ -186,6 +187,7 @@ func _on_qte_finished(
 		if previous_mood > 0 and friend_node.data.mood == 0:
 			print(friend_node.data.friend_name, " triggered a FRIEND CRISIS!")
 			apply_friend_crisis(friend_node.data)
+			crisis_started.emit(friend_node.data)
 			Player.hp = maxi(Player.hp - 1, 0)
 			Player.hp_changed.emit()
 

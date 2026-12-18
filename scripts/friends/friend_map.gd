@@ -36,6 +36,9 @@ func _ready() -> void:
 
 	friend_qte_manager.alert_changed.connect(_on_alert_changed)
 	friend_qte_manager.alert_ended.connect(_on_alert_ended)
+	friend_qte_manager.alert_missed.connect(_on_alert_missed)
+	friend_qte_manager.crisis_started.connect(_on_crisis_started)
+	friend_qte_manager.qte_finished.connect(_on_friend_qte_finished)
 
 	friend_info_panel.z_index = 100
 	if recruitment_system:
@@ -215,6 +218,31 @@ func _on_alert_ended(friend_data: FriendData) -> void:
 	if seat != null:
 		seat.hide_alert()
 		_restack()
+
+
+func _on_alert_missed(friend_data: FriendData) -> void:
+	var seat := _seat_for(friend_data)
+
+	if seat != null:
+		seat.show_mood_loss()
+
+
+# Every recruited friend shows the timer penalty at once, the friend in crisis on top.
+func _on_crisis_started(friend_data: FriendData) -> void:
+	for seat: FriendMapNode in seats:
+		if seat.data != null and seat.data.unlocked:
+			seat.show_time_penalty(FriendQTEManager.CRISIS_TIMER_REDUCTION)
+
+	var crisis_seat := _seat_for(friend_data)
+
+	if crisis_seat != null:
+		crisis_seat.show_crisis()
+
+
+# Mood changed, so refresh each seat's crisis tint.
+func _on_friend_qte_finished() -> void:
+	for seat: FriendMapNode in seats:
+		seat.update_appearance()
 
 
 # Mouse picking follows tree order, so alerted seats go last (before the panel) to match their z_index. Others keep spawn order.

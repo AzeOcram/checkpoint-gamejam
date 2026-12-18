@@ -20,12 +20,16 @@ const LOCKED_SHADE := Color(0.35, 0.35, 0.35, 1.0)
 const GROUP_INFO_TEXT := Color("#68459A")
 const PREREQUISITE_INFO_TEXT := Color("#A34A3A")
 const PRESS_SCALE := Vector2(0.96, 0.96)
+const CRISIS_BORDER := Color("#C0264A")
+const CRISIS_BG := Color(1.0, 0.9, 0.92, 1.0)
+const CRISIS_TEXT := Color("#C0264A")
 
 
 @onready var identity: VBoxContainer = $HBoxContainer/Identity
 @onready var portrait: TextureRect = $HBoxContainer/Identity/PortraitBox/Portrait
 @onready var mood_icon: TextureRect = $HBoxContainer/Identity/PortraitBox/MoodIcon
 @onready var name_label: Label = $HBoxContainer/Identity/NameLabel
+@onready var mood_label: Label = $HBoxContainer/Stats/MoodLabel
 @onready var mood_bar: ProgressBar = $HBoxContainer/Stats/MoodBar
 @onready var connection_bar: ProgressBar = $HBoxContainer/Stats/ConnectionBar
 @onready var sb_label: Label = $HBoxContainer/Stats/SBLabel
@@ -37,9 +41,18 @@ const PRESS_SCALE := Vector2(0.96, 0.96)
 var data: FriendData
 var recruitment_system
 var recruitment_info_label: Label
+var _normal_style: StyleBox
+var _crisis_style: StyleBoxFlat
+var _in_crisis: bool = false
 
 
 func _ready() -> void:
+	_normal_style = get_theme_stylebox(&"panel")
+	_crisis_style = _normal_style.duplicate() as StyleBoxFlat
+	_crisis_style.border_color = CRISIS_BORDER
+	_crisis_style.bg_color = CRISIS_BG
+	_crisis_style.set_border_width_all(2)
+
 	recruitment_info_label = Label.new()
 	recruitment_info_label.name = "RecruitmentInfoLabel"
 	recruitment_info_label.add_theme_font_size_override(&"font_size", 6)
@@ -138,6 +151,24 @@ func refresh(generation_progress: float = 0.0) -> void:
 	connection_bar.value = data.connection
 	sb_label.text = "SB Generation +" + str(data.social_battery_generation)
 	sb_bar.value = generation_progress
+	_set_crisis(data.is_in_crisis())
+
+
+# Permanent "In Crisis" look while the friend's mood is zero.
+func _set_crisis(in_crisis: bool) -> void:
+	if in_crisis == _in_crisis:
+		return
+
+	_in_crisis = in_crisis
+
+	if in_crisis:
+		mood_label.text = "In Crisis"
+		mood_label.add_theme_color_override(&"font_color", CRISIS_TEXT)
+		add_theme_stylebox_override(&"panel", _crisis_style)
+	else:
+		mood_label.text = "Mood"
+		mood_label.remove_theme_color_override(&"font_color")
+		add_theme_stylebox_override(&"panel", _normal_style)
 
 
 # Shrinks long names so every card's Identity column stays the same width.

@@ -8,22 +8,21 @@
 [ext_resource type="Resource" uid="uid://dp0dda2oopvao" path="res://resources/friend_qna/bullied.tres" id="3_ewlox"]
 [ext_resource type="Resource" uid="uid://bly3n7n822msg" path="res://resources/friend_qna/talk.tres" id="4_rb8ps"]
 [ext_resource type="Resource" uid="uid://b4jgjjf7e6ssj" path="res://resources/friend_qna/notes.tres" id="5_ydpjr"]
+[ext_resource type="Resource" uid="uid://07ynb0forhl0" path="res://resources/dialogues/hangout_test.dialogue" id="6_ewlox"]
 
 [resource]
 script = ExtResource("1_0py30")
 friend_name = "Carissa Genevieve Alfonso"
 desc = "National Bookstore"
-recruitment_cost = 25
-social_battery_generation = 1
-luck = 0.02
 mood = 95
 connection = 25
+luck = 0.02
 mood_gain = 5
 mood_loss = 5
 connection_gain = 20
 connection_loss = 5
-friend_qte_timer_min = 60
-friend_qte_timer_max = 70
+friend_qte_timer_min = 60.0
+friend_qte_timer_max = 70.0
 sprite = ExtResource("2_r34xo")
 sprite2 = ExtResource("3_cygnl")
 map_position_index = 31

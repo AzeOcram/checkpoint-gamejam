@@ -57,3 +57,8 @@ var luck_bonus_claimed: bool = false
 @export var dialogue_portrait: Texture2D
 @export var dialogue_id: StringName
 @export var hangout_dialogue: DialogueResource = preload("res://resources/dialogues/hangout_test.dialogue")
+
+
+# A recruited friend whose mood has hit zero. Clears once their mood rises again.
+func is_in_crisis() -> bool:
+	return unlocked and mood <= 0
