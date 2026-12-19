@@ -11,10 +11,10 @@ Branch: `fix/friend-alert-visibility` (from `origin/main` @ `051ecae`)
 
 | # | Stage | Status |
 |---|-------|--------|
-| 1 | Confirm the cause | 🔄 In progress |
-| 2 | Failing test | ⏳ Not started |
-| 3 | Minimal fix | ⏳ Not started |
-| 4 | Verify and review | ⏳ Not started |
+| 1 | Confirm the cause | ✅ Done (by reading layers; no visual check yet) |
+| 2 | Failing test | ✅ Done |
+| 3 | Minimal fix | ✅ Done |
+| 4 | Verify and review | 🔄 Tests run; review and manual check left |
 
 ## 🔍 Findings so far
 
@@ -56,3 +56,10 @@ Skills: `pstack:blast-radius`, `ponytail:ponytail`
 - [ ] Manual check with each panel open and 0, 1 and 2+ pending alerts
 
 Skills: `pstack:principle-prove-it-works`, `code-review`, `simplify`
+
+## 📝 Results
+
+- Fix: `FriendMapNode` puts the `! N` label and the mood/crisis/time popups on a per-seat `CanvasLayer` (layer 55, `hide_when_paused.gd`). It sits above the panels (0) and below the banner (60).
+- `test_friend_warning` was red on the layer checks, now green. Its map path, and `test_friend_alert`'s, were stale (`WorldCanvas/Map/FriendMap`).
+- ⚠️ `test_friend_alert` still fails ("clicking an alerted friend reaches that friend"); it fails the same way without this change. `test_friend_list`, `test_friend_qte_timing` and `test_stats_system` also fail or hang on `origin/main` paths; ignored by request.
+- Not verified: in-editor look with each panel open; the layer offset assumes the map is not scaled.
