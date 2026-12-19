@@ -28,7 +28,7 @@ func _initialize() -> void:
 	var recruitment = main.get_node("Systems/RecruitmentSystem")
 	var manager = main.get_node("Systems/FriendQTEManager")
 	var queue = main.get_node("Systems/QTEQueueManager")
-	var map = main.get_node("Map/FriendMap")
+	var map = main.get_node("WorldCanvas/Map/FriendMap")
 	var panel = map.friend_info_panel
 
 	var a: FriendData = recruitment.available_friends[0]

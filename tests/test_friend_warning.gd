@@ -20,6 +20,11 @@ func seat_for(map: Node, data: FriendData):
 	return null
 
 
+func layer_of(item: CanvasItem) -> int:
+	var layer := item.get_canvas_layer_node()
+	return layer.layer if layer != null else 0
+
+
 func _initialize() -> void:
 	var main = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(main)
@@ -28,7 +33,7 @@ func _initialize() -> void:
 	var recruitment = main.get_node("Systems/RecruitmentSystem")
 	var manager = main.get_node("Systems/FriendQTEManager")
 	var queue = main.get_node("Systems/QTEQueueManager")
-	var map = main.get_node("Map/FriendMap")
+	var map = main.get_node("WorldCanvas/Map/FriendMap")
 	var warning = main.get_node("FriendWarning")
 	var banner: Control = warning.banner
 
@@ -55,6 +60,16 @@ func _initialize() -> void:
 	main.get_node("UI/StatsShop").show()
 	await process_frame
 	check(banner.visible, "warning stays over the friend list and the shop")
+	# Seat alerts live in the world, which every panel covers: they must draw on a layer above the panels and below the banner.
+	var seat_a = seat_for(map, a)
+	check(seat_a.alert_label.visible, "the seat shows its alert")
+	var alert_layer: int = layer_of(seat_a.alert_label)
+	check(alert_layer > 0, "the seat alert is on a canvas layer above the panels (layer 0)")
+	check(alert_layer < warning.layer, "the seat alert stays below the banner")
+	seat_a.show_crisis()
+	var popup: Control = seat_a.alert_label.get_parent().get_child(-1)
+	check(popup != seat_a.alert_label and layer_of(popup) == alert_layer, "crisis and mood popups are on that layer too")
+
 	main.get_node("UI/FriendsPanel").hide()
 	main.get_node("UI/StatsShop").hide()
 
