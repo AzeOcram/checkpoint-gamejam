@@ -13,6 +13,9 @@ const ALERT_URGENT_COLOR := Color(1.0, 0.25, 0.2)
 const ALERT_URGENT_SECONDS := 3.0
 # Above every seat, below the friend info panel (z 100).
 const ALERT_Z_INDEX := 90
+# The map sits on a canvas layer below every panel, so alert visuals get their own layer above the panels and below the FriendWarning banner (60).
+const ALERT_LAYER := 55
+const HIDE_WHEN_PAUSED := preload("res://scripts/main/hide_when_paused.gd")
 const MOOD_LOSS_ICON := preload("res://assets/art/moods/Sad.PNG")
 const MOOD_LOSS_ICON_SIZE := Vector2(10, 10)
 const MOOD_LOSS_TIME := 1.1
@@ -30,6 +33,7 @@ const SHAKE_STEP_TIME := 0.04
 
 var data: FriendData
 var alert_label: Label
+var alert_layer: CanvasLayer
 var shadow: CharacterShadow
 var _active_popups: int = 0
 var _shake_tween: Tween
@@ -38,13 +42,18 @@ var _shake_tween: Tween
 func _ready() -> void:
 	texture_button.pressed.connect(_on_pressed)
 
+	alert_layer = CanvasLayer.new()
+	alert_layer.set_script(HIDE_WHEN_PAUSED)
+	alert_layer.layer = ALERT_LAYER
+	add_child(alert_layer)
+
 	alert_label = Label.new()
 	alert_label.visible = false
 	alert_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alert_label.add_theme_font_size_override(&"font_size", 8)
 	alert_label.add_theme_constant_override(&"outline_size", 3)
 	alert_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	add_child(alert_label)
+	alert_layer.add_child(alert_label)
 
 	# First child, so it draws behind the character.
 	shadow = CharacterShadow.create(_get_shadow_info)
@@ -107,6 +116,7 @@ func show_alert(time_left: float) -> void:
 	)
 	alert_label.visible = true
 	z_index = ALERT_Z_INDEX
+	_follow_seat()
 	alert_label.size = alert_label.get_minimum_size()
 	alert_label.position = Vector2(
 		(texture_button.size.x - alert_label.size.x) / 2.0 + texture_button.position.x,
@@ -162,7 +172,8 @@ func _spawn_popup(text: String, color: Color, font_size: int, time: float, icon_
 	label.add_theme_color_override(&"font_color", color)
 	popup.add_child(label)
 
-	add_child(popup)
+	_follow_seat()
+	alert_layer.add_child(popup)
 	popup.size = popup.get_minimum_size()
 
 	var start := Vector2(
@@ -192,6 +203,11 @@ func _shake() -> void:
 
 	for offset: float in [SHAKE_OFFSET, -SHAKE_OFFSET, SHAKE_OFFSET, -SHAKE_OFFSET, 0.0]:
 		_shake_tween.tween_property(texture_button, "position:x", rest_x + offset, SHAKE_STEP_TIME)
+
+
+# The layer ignores its parent's transform, so line its origin up with the seat.
+func _follow_seat() -> void:
+	alert_layer.offset = get_global_transform_with_canvas().origin
 
 
 func hide_alert() -> void:
