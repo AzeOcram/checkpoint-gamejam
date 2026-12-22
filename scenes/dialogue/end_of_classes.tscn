@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://ci2awbvgnfkxm" path="res://resources/themes/main_theme.tres" id="1_om3lj"]
 [ext_resource type="Script" uid="uid://co42126k1hii6" path="res://scripts/dialogues/end_of_classes.gd" id="1_pnrx1"]
+[ext_resource type="AudioStream" uid="uid://b3re3kfgb0yuu" path="res://assets/audio/SFX/day_end.wav" id="3_h8w10"]
 
 [node name="EndOfClasses" type="CanvasLayer" unique_id=94407150]
 script = ExtResource("1_pnrx1")
@@ -63,3 +64,7 @@ theme_override_font_sizes/font_size = 16
 text = "END OF CLASSES"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1367336623]
+stream = ExtResource("3_h8w10")
+autoplay = true
